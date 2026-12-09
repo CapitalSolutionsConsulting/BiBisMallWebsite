@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+---
+
+<Base title="Page not found" noindex>
+  <section class="section">
+    <div class="wrap grid place-items-center text-center">
+      <Logo variant="submark" class="h-32 w-auto" />
+      <h1 class="mt-8 text-3xl text-olive">We couldn’t find that page</h1>
+      <p class="mt-4 max-w-md text-ink-muted">The link may be old, or the page may have moved while we build the new site.</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-4">
+        <a href="/" class="btn btn-primary">Go to the home page</a>
+        <a href="/contact/" class="btn btn-outline text-olive">Contact us</a>
+      </div>
+    </div>
+  </section>
+</Base>

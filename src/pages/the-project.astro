@@ -1,0 +1,103 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { breadcrumbLd } from '../lib/schema';
+import { SITE } from '../lib/site';
+import sitePlan from '../assets/renderings/site-plan.jpg';
+
+const timeline = (await getCollection('timeline')).sort((a, b) => a.data.order - b.data.order);
+const gallery = (await getCollection('gallery')).sort((a, b) => a.data.order - b.data.order);
+const site = Astro.site ?? new URL(Astro.url.origin);
+const [lead, ...rest] = gallery;
+---
+
+<Base
+  title="The project"
+  description="How the building at 1644 Bank Street, Ottawa is becoming Bibi's Mall: the plan, concept renderings and the road to a spring 2027 soft opening."
+  jsonLd={[breadcrumbLd(site, [{ name: 'The project', path: '/the-project/' }])]}
+>
+  <PageIntro
+    title="From a brick building to a neighbourhood centre"
+    lede={`The single-storey building at 1644 Bank Street is being renovated into Bibi’s Mall: everyday shopping, health care and a place to sit down with family, all in one stop. We’re aiming for a soft opening in ${SITE.opening}.`}
+  />
+
+  <section class="section" aria-labelledby="timeline-heading">
+    <div class="wrap grid gap-12 md:grid-cols-[1fr_1.6fr] md:gap-16">
+      <h2 id="timeline-heading" class="text-2xl text-olive md:text-3xl">Where things stand</h2>
+      <ol class="relative border-l-2 border-stone pl-8">
+        {
+          timeline.map((t) => (
+            <li class="relative pb-10 last:pb-0">
+              <span
+                class:list={[
+                  'absolute -left-[2.6rem] top-1.5 h-4 w-4 rounded-full border-2',
+                  t.data.state === 'done' && 'border-olive bg-olive',
+                  t.data.state === 'current' && 'border-gold bg-gold',
+                  t.data.state === 'upcoming' && 'border-stone bg-ivory',
+                ]}
+                aria-hidden="true"
+              />
+              <p class="text-sm font-semibold text-gold-text">
+                {t.data.when}
+                <span class="sr-only">, {t.data.state === 'done' ? 'complete' : t.data.state === 'current' ? 'in progress' : 'coming up'}</span>
+              </p>
+              <h3 class="mt-1 text-xl text-olive">{t.data.title}</h3>
+              <p class="mt-2 text-ink-muted">{t.data.detail}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section border-t border-stone bg-stone-soft" aria-labelledby="gallery-heading">
+    <div class="wrap">
+      <h2 id="gallery-heading" class="text-2xl text-olive md:text-3xl">Concept renderings</h2>
+      <p class="mt-4 max-w-prose text-ink-muted">These images show the design intent. Finishes, signage and layouts may change as the project develops.</p>
+      {
+        lead && (
+          <figure class="mt-10">
+            <Picture src={lead.data.image} alt={lead.data.alt} widths={[640, 1024, 1600]} sizes="(min-width: 1216px) 72rem, 95vw" formats={['avif', 'webp']} class="w-full rounded-[2px]" />
+            <figcaption class="mt-3 text-sm text-ink-muted">{lead.data.caption}</figcaption>
+          </figure>
+        )
+      }
+      <ul class="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          rest.map((g) => (
+            <li>
+              <figure>
+                <Picture src={g.data.image} alt={g.data.alt} widths={[400, 640, 900]} sizes="(min-width: 1024px) 23rem, (min-width: 640px) 45vw, 95vw" formats={['avif', 'webp']} class="aspect-[4/3] w-full rounded-[2px] object-cover" />
+                <figcaption class="mt-3 text-sm text-ink-muted">{g.data.caption}</figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="site-heading">
+    <div class="wrap grid items-center gap-12 md:grid-cols-2 md:gap-16">
+      <div class="max-w-md">
+        <h2 id="site-heading" class="text-2xl text-olive md:text-3xl">The site</h2>
+        <ul class="mt-6 space-y-3 text-ink-muted">
+          <li>Frontage on Bank Street, with a second entrance from Heron Road.</li>
+          <li>A renewed parking lot in front of the shops.</li>
+          <li>A proposed gated entrance and a traffic-light intersection at Bank Street, pending approvals.</li>
+          <li>A proposed electronic sign facing Bank Street.</li>
+        </ul>
+      </div>
+      <Picture
+        src={sitePlan}
+        alt="Illustrated site plan of Bibi's Mall between Heron Road and Bank Street, showing access points, parking and proposed signage."
+        widths={[480, 720, 960]}
+        sizes="(min-width: 768px) 45vw, 90vw"
+        formats={['avif', 'webp']}
+        class="mx-auto max-h-[40rem] w-auto rounded-[2px] border border-stone"
+      />
+    </div>
+  </section>
+</Base>

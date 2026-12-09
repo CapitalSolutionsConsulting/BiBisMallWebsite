@@ -1,0 +1,10 @@
+[
+  { "id": "storefronts", "image": "../assets/renderings/storefront-wide.jpg", "alt": "Concept rendering of the renovated mall frontage, with an arched Bibi's Market entrance and a row of glass storefronts behind a parking lot.", "caption": "The renovated frontage, with the arched Bibi's Market entrance.", "order": 1 },
+  { "id": "supermarket", "image": "../assets/renderings/supermarket.jpg", "alt": "Concept rendering of the Bibi's supermarket storefront.", "caption": "Bibi's supermarket: butcher, produce and groceries.", "order": 2 },
+  { "id": "cafeteria", "image": "../assets/renderings/cafeteria-counter.jpg", "alt": "Concept rendering of the cafeteria counter with pastry displays and green leather chairs.", "caption": "Bibi's Cafeteria and bakery counter.", "order": 3 },
+  { "id": "cafeteria-seating", "image": "../assets/renderings/cafeteria-seating.jpg", "alt": "Concept rendering of cafeteria seating beside glass walls looking onto the mall corridor.", "caption": "Cafeteria seating along the mall corridor.", "order": 4 },
+  { "id": "clinic-lobby", "image": "../assets/renderings/clinic-lobby.jpg", "alt": "Concept rendering of a clinic waiting area with green velvet chairs and a round walnut table.", "caption": "Clinic waiting area.", "order": 5 },
+  { "id": "physio-bays", "image": "../assets/renderings/physio-bays.jpg", "alt": "Concept rendering of a rehab gym with parallel bars and four curtained treatment bays.", "caption": "Physiotherapy treatment bays and rehab gym.", "order": 6 },
+  { "id": "chiropractic", "image": "../assets/renderings/chiropractic.jpg", "alt": "Concept rendering of a chiropractic treatment room with a green treatment table.", "caption": "Chiropractic treatment room.", "order": 7 },
+  { "id": "existing", "image": "../assets/renderings/existing-building.jpg", "alt": "Photo of the existing single-storey brick building and parking lot before renovation.", "caption": "The building today, before renovation.", "order": 8 }
+]

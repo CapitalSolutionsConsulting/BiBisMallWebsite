@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { SITE } from '../lib/site';
+---
+
+<Base title="Privacy" description="How the Bibi's Mall website handles the information you send us.">
+  <PageIntro title="Privacy" lede="This page explains what information this website collects and what we do with it." />
+  <section class="section">
+    <div class="wrap max-w-prose space-y-8 [&_h2]:text-xl [&_h2]:text-olive [&_p]:mt-3">
+      <div>
+        <h2>Forms</h2>
+        <p>When you send a message or a leasing enquiry, we receive the details you enter by email. We use them only to reply to you and to discuss leasing, and we don’t sell or share them.</p>
+      </div>
+      <div>
+        <h2>Spam protection</h2>
+        <p>Our forms use Cloudflare Turnstile to check that a person, not a bot, is sending the message. Cloudflare processes technical information about your browser for this check.</p>
+      </div>
+      <div>
+        <h2>Analytics</h2>
+        <p>If you allow it, we use Google Analytics to count visits and see which pages are useful. Analytics cookies are not set unless you choose “Allow analytics”. You can change your choice by clearing this site’s data in your browser.</p>
+      </div>
+      <div>
+        <h2>Questions</h2>
+        <p>To ask about your information, or to have it deleted, <a class="link" href="/contact/">contact {SITE.name}</a>.</p>
+      </div>
+    </div>
+  </section>
+</Base>

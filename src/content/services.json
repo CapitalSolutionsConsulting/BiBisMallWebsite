@@ -1,0 +1,64 @@
+[
+  {
+    "id": "bibis-market",
+    "name": "Bibi's Market",
+    "summary": "A neighbourhood supermarket with a butcher counter, fresh produce and everyday groceries.",
+    "includes": ["Butcher shop", "Produce", "Groceries"],
+    "status": "planned",
+    "image": "../assets/renderings/supermarket.jpg",
+    "imageAlt": "Concept rendering of the Bibi's supermarket storefront, with a green fascia, gold lettering and produce displays in the windows.",
+    "order": 1
+  },
+  {
+    "id": "health-wellness",
+    "name": "Health and wellness",
+    "summary": "A medical clinic, physiotherapy and rehabilitation, chiropractic care, massage therapy and a pharmacy, all under one roof.",
+    "includes": ["Medical clinic", "Physiotherapy and rehab gym", "Chiropractic", "Massage therapy", "Pharmacy"],
+    "status": "planned",
+    "image": "../assets/renderings/physio-reception.jpg",
+    "imageAlt": "Concept rendering of the physiotherapy reception, with green velvet chairs, a walnut desk and a green feature wall.",
+    "order": 2
+  },
+  {
+    "id": "food-dining",
+    "name": "Food and dining",
+    "summary": "Bibi's Cafeteria and bakery counter. Parent seating faces a kids' play room, so you can sit down while the children play.",
+    "includes": ["Cafeteria", "Bakery counter", "Kids' play room"],
+    "status": "planned",
+    "image": "../assets/renderings/cafeteria-counter.jpg",
+    "imageAlt": "Concept rendering of Bibi's Cafeteria, with a pastry counter, marble tables and green leather chairs.",
+    "order": 3
+  },
+  {
+    "id": "personal-care",
+    "name": "Barbershop and salon",
+    "summary": "A barbershop, a salon and a women-only massage room.",
+    "includes": ["Barbershop", "Salon", "Women-only massage room"],
+    "status": "planned",
+    "order": 4
+  },
+  {
+    "id": "everyday-services",
+    "name": "Everyday errands",
+    "summary": "A laundromat with washers, dryers and folding stations, plus dry cleaning.",
+    "includes": ["Laundromat", "Dry cleaning"],
+    "status": "planned",
+    "order": 5
+  },
+  {
+    "id": "professional-offices",
+    "name": "Professional offices",
+    "summary": "Private offices and a shared conference room for professional and medical practices.",
+    "includes": ["Private offices", "Conference room", "Reception"],
+    "status": "planned",
+    "order": 6
+  },
+  {
+    "id": "banquet-centre",
+    "name": "Banquet centre",
+    "summary": "A hall for weddings, celebrations and community events.",
+    "includes": [],
+    "status": "proposed",
+    "order": 7
+  }
+]
