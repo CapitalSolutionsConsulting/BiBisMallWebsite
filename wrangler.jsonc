@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bibis-mall-website",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true }
+  // Non-secret vars can go in "vars". Set secrets with:
+  //   npx wrangler secret put RESEND_API_KEY
+  //   npx wrangler secret put TURNSTILE_SECRET_KEY
+  //   npx wrangler secret put CONTACT_TO_EMAIL
+  //   npx wrangler secret put LEASING_TO_EMAIL
+}

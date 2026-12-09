@@ -1,0 +1,33 @@
+---
+/**
+ * Interim vector logo drawn from the brand board. Swap for the client's official SVG when supplied.
+ * variant "full": arch, Bibi's, MALL. variant "submark": arch with B.
+ */
+interface Props {
+  variant?: 'full' | 'submark';
+  /** colours for wordmark and arch */
+  tone?: 'brand' | 'reversed';
+  class?: string;
+  title?: string;
+}
+const { variant = 'full', tone = 'brand', class: className, title = "Bibi's Mall" } = Astro.props;
+const word = tone === 'brand' ? 'var(--color-olive)' : 'var(--color-ivory)';
+const gold = 'var(--color-gold)';
+// An empty title marks the logo as decorative (e.g. next to visible text).
+const a11y = title ? { role: 'img' as const, 'aria-label': title } : { 'aria-hidden': 'true' as const };
+---
+
+{
+  variant === 'full' ? (
+    <svg viewBox="0 0 240 250" class={className} {...a11y}>
+      <path d="M22 250V118a98 98 0 0 1 196 0v132" fill="none" stroke={gold} stroke-width="5" />
+      <text x="120" y="190" text-anchor="middle" fill={word} font-family="var(--font-display)" font-size="64" font-weight="500" letter-spacing="-1">Bibi’s</text>
+      <text x="122" y="232" text-anchor="middle" fill={gold} font-family="var(--font-display)" font-size="26" font-weight="500" letter-spacing="13">MALL</text>
+    </svg>
+  ) : (
+    <svg viewBox="0 0 120 150" class={className} {...a11y}>
+      <path d="M12 150V60a48 48 0 0 1 96 0v90" fill="none" stroke={gold} stroke-width="5" />
+      <text x="60" y="122" text-anchor="middle" fill={word} font-family="var(--font-display)" font-size="84" font-weight="600">B</text>
+    </svg>
+  )
+}

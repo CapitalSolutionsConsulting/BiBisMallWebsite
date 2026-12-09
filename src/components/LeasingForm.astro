@@ -1,0 +1,72 @@
+---
+import { actions, isInputError } from 'astro:actions';
+import { BUSINESS_TYPES } from '../actions';
+import Turnstile from './Turnstile.astro';
+import FormStatus from './FormStatus.astro';
+
+const result = Astro.getActionResult(actions.leasing);
+const fieldErrors = result?.error && isInputError(result.error) ? result.error.fields : {};
+const err = (k: string) => (fieldErrors as Record<string, string[] | undefined>)[k]?.[0];
+const formError = result?.error && !isInputError(result.error) ? result.error.message : undefined;
+const state = result?.data ? 'success' : result?.error ? 'error' : 'idle';
+const unit = Astro.url.searchParams.get('unit') ?? '';
+---
+
+<FormStatus
+  state={state}
+  successTitle="Thanks, we’ve received your enquiry."
+  successBody="Our leasing team will be in touch by email to talk about space and timing."
+  errorBody={formError}
+/>
+{
+  state !== 'success' && (
+    <form method="POST" action={`${actions.leasing}#enquire`} class="grid gap-6">
+      <div class="grid gap-6 sm:grid-cols-2">
+        <div class="field">
+          <label for="l-name">Your name</label>
+          <input id="l-name" name="name" autocomplete="name" required aria-invalid={err('name') ? 'true' : undefined} aria-describedby={err('name') ? 'l-name-err' : undefined} />
+          {err('name') && <p id="l-name-err" class="error">{err('name')}</p>}
+        </div>
+        <div class="field">
+          <label for="l-email">Email</label>
+          <input id="l-email" name="email" type="email" autocomplete="email" required aria-invalid={err('email') ? 'true' : undefined} aria-describedby={err('email') ? 'l-email-err' : undefined} />
+          {err('email') && <p id="l-email-err" class="error">{err('email')}</p>}
+        </div>
+        <div class="field">
+          <label for="l-phone">Phone <span class="font-normal text-ink-muted">(optional)</span></label>
+          <input id="l-phone" name="phone" type="tel" autocomplete="tel" />
+        </div>
+        <div class="field">
+          <label for="l-business">Business name <span class="font-normal text-ink-muted">(optional)</span></label>
+          <input id="l-business" name="business" autocomplete="organization" />
+        </div>
+        <div class="field">
+          <label for="l-type">Type of business</label>
+          <select id="l-type" name="businessType" required aria-invalid={err('businessType') ? 'true' : undefined} aria-describedby={err('businessType') ? 'l-type-err' : undefined}>
+            <option value="">Choose one</option>
+            {Object.entries(BUSINESS_TYPES).map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
+          {err('businessType') && <p id="l-type-err" class="error">{err('businessType')}</p>}
+        </div>
+        <div class="field">
+          <label for="l-space">Space needed <span class="font-normal text-ink-muted">(optional)</span></label>
+          <input id="l-space" name="space" value={unit ? `Unit ${unit}` : undefined} aria-describedby="l-space-hint" />
+          <p id="l-space-hint" class="hint">A unit number or an estimate in square feet is fine.</p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="l-plans">Tell us about your plans <span class="font-normal text-ink-muted">(optional)</span></label>
+        <textarea id="l-plans" name="plans" rows="5" aria-describedby="l-plans-hint" />
+        <p id="l-plans-hint" class="hint">What would you like to open, and when are you hoping to move in?</p>
+      </div>
+      <div class="hidden" aria-hidden="true">
+        <label for="l-website">Leave this empty</label>
+        <input id="l-website" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+      <Turnstile />
+      <div>
+        <button type="submit" class="btn btn-primary">Send leasing enquiry</button>
+      </div>
+    </form>
+  )
+}

@@ -1,0 +1,114 @@
+---
+export const prerender = false;
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import LeasingForm from '../components/LeasingForm.astro';
+import { breadcrumbLd } from '../lib/schema';
+import plan from '../assets/renderings/plan-small-units.jpg';
+
+const units = (await getCollection('units')).map((u) => u.data);
+const areaLabel = { east: 'Units S01 to S07, east of the main hallway', central: 'Units S08 to S14, west of the main hallway', cross: 'Units S15 to S21, around the cross hallway' } as const;
+const statusLabel = { available: 'Available', reserved: 'Reserved', leased: 'Leased', enquire: 'Ask us' } as const;
+const groups = (['east', 'central', 'cross'] as const).map((area) => ({
+  area,
+  units: units.filter((u) => u.area === area),
+}));
+const site = Astro.site ?? new URL(Astro.url.origin);
+---
+
+<Base
+  title="Lease a space"
+  description="Lease a small retail or service unit at Bibi's Mall, 1644 Bank Street, Ottawa. Units from 100 to 250 sq ft next to a supermarket, clinic and cafeteria."
+  jsonLd={[breadcrumbLd(site, [{ name: 'Lease a space', path: '/lease-a-space/' }])]}
+>
+  <PageIntro
+    title="Lease a space at Bibi’s Mall"
+    lede="Interested in bringing your business to Bank Street? Tell us a little about your plans and our leasing team will be in touch."
+  >
+    <a href="#enquire" class="btn btn-primary mt-8">Make a leasing enquiry</a>
+  </PageIntro>
+
+  <section class="section">
+    <div class="wrap grid gap-12 md:grid-cols-3 md:gap-10">
+      <div>
+        <h2 class="text-xl text-olive">Busy neighbours</h2>
+        <p class="mt-3 text-ink-muted">A supermarket, a medical clinic, a pharmacy and a cafeteria give people reasons to visit several times a week.</p>
+      </div>
+      <div>
+        <h2 class="text-xl text-olive">Easy to reach</h2>
+        <p class="mt-3 text-ink-muted">Frontage on Bank Street, a second entrance from Heron Road and a renewed parking lot.</p>
+      </div>
+      <div>
+        <h2 class="text-xl text-olive">Right-sized units</h2>
+        <p class="mt-3 text-ink-muted">Small units suit a boutique, a service counter or a practitioner’s office, without paying for space you won’t use.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section border-t border-stone bg-stone-soft" aria-labelledby="units-heading">
+    <div class="wrap grid items-start gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+      <div>
+        <h2 id="units-heading" class="text-2xl text-olive md:text-3xl">Small units</h2>
+        <p class="mt-4 max-w-prose text-ink-muted">
+          Sizes come from the current floor plan and may change slightly at fit-out. Ask us about a unit and we’ll confirm
+          availability and terms.
+        </p>
+        {
+          groups.map((g) => (
+            <table class="mt-10 w-full border-collapse text-left text-sm">
+              <caption class="mb-3 text-left font-semibold text-olive">{areaLabel[g.area]}</caption>
+              <thead>
+                <tr class="border-b border-stone text-xs text-ink-muted">
+                  <th scope="col" class="py-2 pr-4 font-medium">Unit</th>
+                  <th scope="col" class="py-2 pr-4 font-medium">Size</th>
+                  <th scope="col" class="py-2 pr-4 font-medium">Status</th>
+                  <th scope="col" class="py-2"><span class="sr-only">Enquire</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {g.units.map((u) => (
+                  <tr class="border-b border-stone/70">
+                    <th scope="row" class="py-3 pr-4 font-semibold">{u.unit}</th>
+                    <td class="py-3 pr-4 tabular-nums whitespace-nowrap">{u.sqft} sq ft</td>
+                    <td class="py-3 pr-4">{statusLabel[u.status]}</td>
+                    <td class="py-3 text-right">
+                      {u.status !== 'leased' && (
+                        <a class="link" href={`?unit=${u.unit}#enquire`}>
+                          Enquire<span class="sr-only"> about unit {u.unit}</span>
+                        </a>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))
+        }
+        <p class="mt-8 text-sm text-ink-muted">Need a larger space? Larger units for anchor and medical tenants may also be possible. Tell us what you need.</p>
+      </div>
+      <figure class="lg:sticky lg:top-6">
+        <Picture
+          src={plan}
+          alt="Floor plan of the small units, S01 to S21, arranged along the main hallway and a cross hallway, each labelled with its size in square feet."
+          widths={[480, 800, 1100]}
+          sizes="(min-width: 1024px) 45vw, 90vw"
+          formats={['avif', 'webp']}
+          class="w-full rounded-[2px] border border-stone bg-white"
+        />
+        <figcaption class="mt-3 text-xs text-ink-muted">Preliminary floor plan. Not to scale.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="enquire" class="section scroll-mt-4" aria-labelledby="enquire-heading">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <div>
+        <h2 id="enquire-heading" class="text-2xl text-olive md:text-3xl">Make a leasing enquiry</h2>
+        <p class="mt-4 text-ink-muted">We’ll reply by email, usually within two business days.</p>
+      </div>
+      <LeasingForm />
+    </div>
+  </section>
+</Base>

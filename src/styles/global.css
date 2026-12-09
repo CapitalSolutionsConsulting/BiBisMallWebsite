@@ -1,0 +1,137 @@
+@import 'tailwindcss';
+
+/* Brand tokens, from the Bibi's Mall brand board (docs/1644-bank-st-overview.pdf, p.6) */
+@theme {
+  --color-olive: #1f3b24; /* Olive Green: brand green */
+  --color-olive-deep: #142a18; /* darker step for hover and footer */
+  --color-gold: #c4a962; /* Warm Gold: lines and accents; text only on olive/walnut */
+  --color-gold-text: #7a5f22; /* gold that passes AA on ivory and stone */
+  --color-ivory: #fbf9f1; /* Soft Ivory: page background */
+  --color-stone: #d9d0c1; /* Warm Neutral: borders, quiet panels */
+  --color-stone-soft: #efe9de;
+  --color-walnut: #5c3d27; /* from the renderings' slat panels */
+  --color-ink: #1a1f1b; /* body text */
+  --color-ink-muted: #4a514b;
+
+  --font-display: 'Playfair Display Variable', 'Playfair Display', Georgia, serif;
+  --font-sans: 'Montserrat Variable', 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+
+  /* 1.25 scale on an 18px base */
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.1875rem;
+  --text-3xl: 2.75rem;
+  --text-4xl: 3.5rem;
+  --text-5xl: 4.5rem;
+
+  --radius-btn: 2px;
+  --container-prose: 68ch;
+}
+
+@layer base {
+  html {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-size: var(--text-base);
+    line-height: 1.65;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  a { color: inherit; }
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+  ::selection { background: var(--color-gold); color: var(--color-olive-deep); }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 48rem) { .wrap { padding-inline: 2rem; } }
+
+  .section { padding-block: 4rem; }
+  @media (min-width: 64rem) { .section { padding-block: 6rem; } }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-btn);
+    font-weight: 600;
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition: background-color 150ms, color 150ms, border-color 150ms;
+  }
+  .btn-primary { background: var(--color-olive); color: var(--color-ivory); }
+  .btn-primary:hover { background: var(--color-olive-deep); }
+  .btn-gold { background: var(--color-gold); color: var(--color-olive-deep); }
+  .btn-gold:hover { background: #d4bb78; }
+  .btn-outline { border: 1.5px solid currentColor; }
+  .btn-outline:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+
+  .link {
+    color: var(--color-gold-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .link:hover { text-decoration-thickness: 2px; }
+
+  /* The arch: a semicircle top, matching the logo. Radii clamp to half the width. */
+  .arch { border-radius: 9999px 9999px 0 0; overflow: hidden; }
+
+  .field { display: grid; gap: 0.375rem; }
+  .field label { font-weight: 600; font-size: var(--text-sm); }
+  .field .hint { font-size: var(--text-xs); color: var(--color-ink-muted); }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0.875rem;
+    border: 1.5px solid var(--color-stone);
+    border-radius: var(--radius-btn);
+    background: white;
+    font: inherit;
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+  }
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible { border-color: var(--color-olive); }
+  .field [aria-invalid='true'] { border-color: #a3341f; }
+  .field .error { color: #a3341f; font-size: var(--text-xs); font-weight: 600; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

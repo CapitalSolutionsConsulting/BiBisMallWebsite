@@ -1,0 +1,85 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+/**
+ * A photo cropped into the Bibi's arch, with a thin trim line set inside it like a doorway.
+ * The trim draws itself in when `animate` is set (once, on load; off for reduced motion).
+ */
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  widths?: number[];
+  sizes: string;
+  loading?: 'eager' | 'lazy';
+  priority?: boolean;
+  animate?: boolean;
+  trim?: 'gold' | 'ivory' | 'none';
+  class?: string;
+  position?: string;
+}
+const {
+  src,
+  alt,
+  widths = [360, 560, 800, 1100],
+  sizes,
+  loading = 'lazy',
+  priority = false,
+  animate = false,
+  trim = 'gold',
+  class: className = '',
+  position = 'center',
+} = Astro.props;
+---
+
+<figure class:list={['arch-image relative aspect-[4/5]', className]}>
+  <Picture
+    src={src}
+    alt={alt}
+    widths={widths}
+    sizes={sizes}
+    formats={['avif', 'webp']}
+    loading={loading}
+    fetchpriority={priority ? 'high' : 'auto'}
+    class="arch absolute inset-0 h-full w-full"
+    style={`object-fit: cover; object-position: ${position};`}
+  />
+  {
+    trim !== 'none' && (
+      <svg class="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 400 500" aria-hidden="true">
+        <path
+          class:list={['arch-trim', { 'arch-trim--animate': animate }]}
+          d="M16 500V216a184 184 0 0 1 368 0v284"
+          fill="none"
+          stroke={trim === 'gold' ? 'var(--color-gold)' : 'var(--color-ivory)'}
+          stroke-width="2.5"
+          pathLength="1"
+          vector-effect="non-scaling-stroke"
+        />
+      </svg>
+    )
+  }
+</figure>
+
+<style>
+  .arch-image :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+  .arch-trim--animate {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw-arch 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
+  }
+  @keyframes draw-arch {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arch-trim--animate {
+      stroke-dashoffset: 0;
+      animation: none;
+    }
+  }
+</style>

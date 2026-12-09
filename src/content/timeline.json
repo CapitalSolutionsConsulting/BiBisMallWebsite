@@ -1,0 +1,6 @@
+[
+  { "id": "design", "title": "Concept and design", "when": "2026", "detail": "Floor plans, storefronts and the Bibi's brand were developed for the building at 1644 Bank Street.", "state": "done", "order": 1 },
+  { "id": "construction", "title": "Renovation and fit-out", "when": "Now", "detail": "The building is being renovated, with renewed parking and new storefronts facing Bank Street.", "state": "current", "order": 2 },
+  { "id": "leasing", "title": "Leasing the remaining units", "when": "Now", "detail": "Small retail and service units from 100 to 250 sq ft are open for enquiries.", "state": "current", "order": 3 },
+  { "id": "soft-opening", "title": "Soft opening", "when": "Spring 2027", "detail": "The first shops and services open their doors.", "state": "upcoming", "order": 4 }
+]

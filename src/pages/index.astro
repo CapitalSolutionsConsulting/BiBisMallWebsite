@@ -1,0 +1,151 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ArchImage from '../components/ArchImage.astro';
+import { Picture } from 'astro:assets';
+import { SITE, fullAddress } from '../lib/site';
+import hero from '../assets/renderings/storefront-wide.jpg';
+import sitePlan from '../assets/renderings/site-plan.jpg';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const featured = services.filter((s) => s.data.image);
+const others = services.filter((s) => !s.data.image);
+const units = await getCollection('units');
+const sizes = units.map((u) => u.data.sqft);
+const minSize = Math.min(...sizes);
+const maxSize = Math.max(...sizes);
+---
+
+<Base headerTone="olive">
+  <!-- Hero: the arch is the signature. Tagline set as the display type. -->
+  <section class="relative overflow-hidden bg-olive text-ivory">
+    <div class="wrap grid items-end gap-10 pb-0 pt-10 md:grid-cols-[1.1fr_1fr] md:gap-16 md:pt-16 lg:pt-20">
+      <div class="pb-12 md:pb-24">
+        <h1 class="font-display text-[clamp(3rem,9vw,6.5rem)] leading-[0.95] font-medium tracking-tight">
+          {SITE.tagline.map((word) => <span class="block">{word}</span>)}
+          <span class="sr-only">{SITE.name}, {fullAddress}</span>
+        </h1>
+        <p class="mt-8 max-w-md text-lg text-ivory/85">
+          Bibi’s Mall is under construction at 1644 Bank Street, Ottawa. A supermarket, a clinic, a cafeteria and everyday
+          services under one roof, with a soft opening planned for {SITE.opening}.
+        </p>
+        <div class="mt-10 flex flex-wrap gap-4">
+          <a href="/shops-services/" class="btn btn-gold">See what’s coming</a>
+          <a href="/lease-a-space/" class="btn btn-outline text-ivory">Lease a space</a>
+        </div>
+      </div>
+      <ArchImage
+        src={hero}
+        alt="Concept rendering of the arched Bibi's Market entrance in cream stone, with gold lettering and the tagline Goodness. Blessings. Community."
+        sizes="(min-width: 768px) 45vw, 90vw"
+        loading="eager"
+        priority
+        animate
+        trim="ivory"
+        position="13% center"
+        class="mx-auto w-full max-w-md md:max-w-none"
+      />
+    </div>
+  </section>
+
+  <!-- What's coming -->
+  <section class="section">
+    <div class="wrap">
+      <div class="max-w-2xl">
+        <h2 class="text-2xl text-olive md:text-3xl">What’s coming to Bibi’s Mall</h2>
+        <p class="mt-4 text-ink-muted">
+          Here are the shops and services planned for the centre. We’ll share business names and opening details as they’re
+          confirmed.
+        </p>
+      </div>
+
+      <div class="mt-14 grid gap-16 md:mt-20">
+        {
+          featured.map((s, i) => (
+            <article class:list={['grid items-center gap-8 md:grid-cols-2 md:gap-16', i % 2 === 1 && 'md:[&>figure]:order-2']}>
+              <ArchImage
+                src={s.data.image!}
+                alt={s.data.imageAlt ?? ''}
+                sizes="(min-width: 768px) 38vw, 90vw"
+                class="mx-auto w-full max-w-sm"
+              />
+              <div class="max-w-md">
+                <h3 class="text-xl text-olive md:text-2xl">{s.data.name}</h3>
+                <p class="mt-3">{s.data.summary}</p>
+                {s.data.includes.length > 0 && (
+                  <ul class="mt-5 flex flex-wrap gap-2 text-xs font-medium">
+                    {s.data.includes.map((x) => (
+                      <li class="rounded-[2px] border border-stone px-3 py-1.5">{x}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="mt-20 border-t border-stone pt-12">
+        <h3 class="text-xl text-olive">Also planned</h3>
+        <dl class="mt-6 grid gap-x-12 gap-y-6 sm:grid-cols-2">
+          {
+            others.map((s) => (
+              <div>
+                <dt class="font-semibold text-olive">
+                  {s.data.name}
+                  {s.data.status === 'proposed' && <span class="ml-2 text-xs font-medium text-gold-text">Proposed</span>}
+                </dt>
+                <dd class="mt-1 text-ink-muted">{s.data.summary}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="mt-10"><a class="link" href="/shops-services/">All shops and services</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Leasing band -->
+  <section class="bg-walnut text-ivory">
+    <div class="wrap section grid gap-10 md:grid-cols-[1fr_auto] md:items-end">
+      <div class="max-w-2xl">
+        <h2 class="text-2xl md:text-3xl">Bring your business to Bank Street</h2>
+        <p class="mt-4 text-ivory/85">
+          {units.length} small units from {minSize} to {maxSize} sq ft, next to a supermarket, a clinic and a cafeteria that
+          bring people in every day. Renewed parking and access from both Bank Street and Heron Road.
+        </p>
+      </div>
+      <a href="/lease-a-space/" class="btn btn-gold self-start md:self-end">See units and enquire</a>
+    </div>
+  </section>
+
+  <!-- Location -->
+  <section class="section">
+    <div class="wrap grid items-center gap-12 md:grid-cols-[1fr_1.1fr] md:gap-16">
+      <div class="max-w-md">
+        <h2 class="text-2xl text-olive md:text-3xl">Getting here</h2>
+        <address class="mt-5 text-lg not-italic">{fullAddress}</address>
+        <ul class="mt-6 space-y-3 text-ink-muted">
+          <li>Enter from Bank Street or from Heron Road.</li>
+          <li>Renewed parking lot in front of the shops.</li>
+          <li>A traffic-light intersection at the entrance is being planned.</li>
+        </ul>
+        <div class="mt-8 flex flex-wrap gap-4">
+          <a class="btn btn-primary" href={SITE.mapsUrl} target="_blank" rel="noopener">Get directions</a>
+          <a class="btn btn-outline text-olive" href="/contact/">Contact us</a>
+        </div>
+      </div>
+      <figure>
+        <Picture
+          src={sitePlan}
+          alt="Illustrated site plan showing Bibi's Mall on the west side of Bank Street, with access from Heron Road to the north and from Bank Street, renewed parking, and a proposed gated entrance."
+          widths={[480, 720, 960]}
+          sizes="(min-width: 768px) 45vw, 90vw"
+          formats={['avif', 'webp']}
+          class="mx-auto max-h-[38rem] w-auto rounded-[2px] border border-stone"
+        />
+        <figcaption class="mt-3 text-xs text-ink-muted">Concept site plan. Access and entrance details may change.</figcaption>
+      </figure>
+    </div>
+  </section>
+</Base>

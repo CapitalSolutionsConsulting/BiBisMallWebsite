@@ -1,0 +1,61 @@
+---
+import { actions, isInputError } from 'astro:actions';
+import { ENQUIRY_TYPES } from '../actions';
+import Turnstile from './Turnstile.astro';
+import FormStatus from './FormStatus.astro';
+
+const result = Astro.getActionResult(actions.contact);
+const fieldErrors = result?.error && isInputError(result.error) ? result.error.fields : {};
+const err = (k: string) => (fieldErrors as Record<string, string[] | undefined>)[k]?.[0];
+const formError = result?.error && !isInputError(result.error) ? result.error.message : undefined;
+const state = result?.data ? 'success' : result?.error ? 'error' : 'idle';
+const preset = Astro.url.searchParams.get('type') ?? '';
+---
+
+<FormStatus
+  state={state}
+  successTitle="Thanks, your message is on its way."
+  successBody="The Bibi’s Mall team will reply to the email address you gave us."
+  errorBody={formError}
+/>
+{
+  state !== 'success' && (
+    <form method="POST" action={actions.contact} class="grid gap-6">
+      <div class="grid gap-6 sm:grid-cols-2">
+        <div class="field">
+          <label for="c-name">Name</label>
+          <input id="c-name" name="name" autocomplete="name" required aria-invalid={err('name') ? 'true' : undefined} aria-describedby={err('name') ? 'c-name-err' : undefined} />
+          {err('name') && <p id="c-name-err" class="error">{err('name')}</p>}
+        </div>
+        <div class="field">
+          <label for="c-email">Email</label>
+          <input id="c-email" name="email" type="email" autocomplete="email" required aria-invalid={err('email') ? 'true' : undefined} aria-describedby={err('email') ? 'c-email-err' : undefined} />
+          {err('email') && <p id="c-email-err" class="error">{err('email')}</p>}
+        </div>
+      </div>
+      <div class="field">
+        <label for="c-type">What’s it about?</label>
+        <select id="c-type" name="type" required aria-invalid={err('type') ? 'true' : undefined} aria-describedby={err('type') ? 'c-type-err' : undefined}>
+          <option value="">Choose one</option>
+          {Object.entries(ENQUIRY_TYPES).map(([value, label]) => (
+            <option value={value} selected={preset === value}>{label}</option>
+          ))}
+        </select>
+        {err('type') && <p id="c-type-err" class="error">{err('type')}</p>}
+      </div>
+      <div class="field">
+        <label for="c-message">Message</label>
+        <textarea id="c-message" name="message" rows="6" required aria-invalid={err('message') ? 'true' : undefined} aria-describedby={err('message') ? 'c-message-err' : undefined} />
+        {err('message') && <p id="c-message-err" class="error">{err('message')}</p>}
+      </div>
+      <div class="hidden" aria-hidden="true">
+        <label for="c-website">Leave this empty</label>
+        <input id="c-website" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+      <Turnstile />
+      <div>
+        <button type="submit" class="btn btn-primary">Send message</button>
+      </div>
+    </form>
+  )
+}
