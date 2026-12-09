@@ -57,7 +57,7 @@ Header with mobile menu, footer, ArchFrame (image masked into the arch), ArchLin
 |---|---|---|
 | green-900 (Olive Green) | #1F3B24 | Brand green: headings, header, footer, buttons |
 | gold-400 (Warm Gold) | #C4A962 | Arch lines, rules, accents on green. Not for text on ivory (fails contrast) |
-| gold-700 | #8A6D2B | Gold text and links on ivory (passes AA) |
+| gold-700 | #7A5F22 | Gold text and links on ivory (passes AA) |
 | ivory-50 (Soft Ivory) | #FBF9F1 | Page background |
 | stone-200 (Warm Neutral) | #D9D0C1 | Borders, quiet panels |
 | walnut-700 | #5C3D27 | Taken from the renderings' slat panels: secondary surfaces and image captions |
