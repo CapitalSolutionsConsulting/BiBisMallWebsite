@@ -3,7 +3,9 @@
   "name": "bibis-mall-website",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": true
   // Non-secret vars can go in "vars". Set secrets with:
   //   npx wrangler secret put RESEND_API_KEY
   //   npx wrangler secret put TURNSTILE_SECRET_KEY

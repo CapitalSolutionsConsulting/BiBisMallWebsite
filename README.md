@@ -56,7 +56,16 @@ npx wrangler secret put TURNSTILE_SECRET_KEY
 SITE_URL=https://bibismall.ca PUBLIC_TURNSTILE_SITE_KEY=... PUBLIC_GA4_ID=G-... npm run deploy
 ```
 
-`PUBLIC_*` values are inlined at build time, so set them where the build runs (locally or in Workers Builds settings). The Cloudflare adapter also declares a `SESSION` KV binding; Wrangler provisions it on first deploy. Then add the custom domain under the Worker's Settings > Domains & Routes.
+`PUBLIC_*` values are inlined at build time, so set them where the build runs (locally or in Workers Builds settings). Then add the custom domain under the Worker's Settings > Domains & Routes.
+
+### Workers Builds (Git integration)
+
+In the Cloudflare dashboard, Worker > Settings > Build:
+- Production branch: `main`
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Non-production branch builds: on, with deploy command `npx wrangler versions upload`. Every other branch then gets its own preview URL, shown on the build and in the GitHub check.
+- Build variables: `SITE_URL`, `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_GA4_ID`, `PUBLIC_GSC_VERIFICATION`
 
 ## SEO and analytics
 

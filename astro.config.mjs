@@ -10,6 +10,8 @@ const SITE = process.env.SITE_URL ?? 'https://bibismall.ca';
 export default defineConfig({
   site: SITE,
   trailingSlash: 'ignore',
+  // No feature uses sessions, so skip the KV namespace the adapter would otherwise require.
+  session: false,
   adapter: cloudflare({
     // Optimise images at build time so no Images binding is needed.
     imageService: 'compile',
