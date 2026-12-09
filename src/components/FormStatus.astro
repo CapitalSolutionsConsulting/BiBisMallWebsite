@@ -1,0 +1,25 @@
+---
+interface Props {
+  state: 'success' | 'error' | 'idle';
+  successTitle: string;
+  successBody: string;
+  errorBody?: string;
+}
+const { state, successTitle, successBody, errorBody } = Astro.props;
+---
+
+{
+  state === 'success' && (
+    <div role="status" class="border-l-4 border-olive bg-white p-6">
+      <p class="font-display text-xl text-olive">{successTitle}</p>
+      <p class="mt-2">{successBody}</p>
+    </div>
+  )
+}
+{
+  state === 'error' && (
+    <div role="alert" class="mb-8 border-l-4 border-[#a3341f] bg-white p-5">
+      <p class="font-semibold text-[#a3341f]">{errorBody ?? 'Some fields need attention. Check the messages below.'}</p>
+    </div>
+  )
+}

@@ -1,0 +1,49 @@
+---
+export const prerender = false;
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { SITE, fullAddress } from '../lib/site';
+import { breadcrumbLd } from '../lib/schema';
+const site = Astro.site ?? new URL(Astro.url.origin);
+const mapSrc = 'https://www.google.com/maps?q=1644+Bank+Street,+Ottawa,+ON&output=embed';
+---
+
+<Base
+  title="Contact and location"
+  description="Contact Bibi's Mall about the opening, leasing or anything else. Find us at 1644 Bank Street, Ottawa."
+  jsonLd={[breadcrumbLd(site, [{ name: 'Contact', path: '/contact/' }])]}
+>
+  <PageIntro title="Get in touch" lede="Have a question about the opening, or about leasing space? Send us a message and the Bibi’s Mall team will get back to you." />
+
+  <section class="section">
+    <div class="wrap grid gap-14 lg:grid-cols-[1.5fr_1fr] lg:gap-20">
+      <div>
+        <h2 class="sr-only">Send a message</h2>
+        <ContactForm />
+      </div>
+      <aside class="space-y-8">
+        <div>
+          <h2 class="text-xl text-olive">Visit</h2>
+          <address class="mt-3 not-italic">{fullAddress}</address>
+          <p class="mt-2 text-ink-muted">Opening {SITE.opening}. Hours will be posted here before we open.</p>
+          <a class="link mt-3 inline-block" href={SITE.mapsUrl} target="_blank" rel="noopener">Get directions</a>
+        </div>
+        <div>
+          <h2 class="text-xl text-olive">Leasing</h2>
+          <p class="mt-3 text-ink-muted">Looking for a unit? The leasing form asks for the details we need.</p>
+          <a class="link mt-3 inline-block" href="/lease-a-space/#enquire">Go to the leasing form</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section aria-label="Map" class="border-t border-stone">
+    <iframe
+      title="Map showing 1644 Bank Street, Ottawa"
+      src={mapSrc}
+      class="block h-[24rem] w-full border-0 md:h-[28rem]"
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </section>
+</Base>
