@@ -1,0 +1,67 @@
+---
+import Logo from './Logo.astro';
+import { NAV } from '../lib/site';
+
+interface Props {
+  tone?: 'ivory' | 'olive';
+}
+const { tone = 'ivory' } = Astro.props;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const dark = tone === 'olive';
+---
+
+<header class:list={['relative z-20', dark ? 'bg-olive text-ivory' : 'border-b border-stone bg-ivory text-olive']}>
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-ivory focus:px-4 focus:py-2 focus:text-olive">
+    Skip to content
+  </a>
+  <div class="wrap flex items-center justify-between gap-6 py-4">
+    <a href="/" class="flex items-center gap-3 no-underline">
+      <Logo variant="submark" tone={dark ? 'reversed' : 'brand'} class="h-11 w-auto" title="" />
+      <span class="font-display text-xl leading-none font-semibold tracking-tight">Bibi’s Mall</span>
+    </a>
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-8 text-sm font-medium">
+        {
+          NAV.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={path === item.href ? 'page' : undefined}
+                class:list={[
+                  'border-b-2 py-1 no-underline transition-colors',
+                  path === item.href ? 'border-gold' : 'border-transparent hover:border-gold/60',
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <details class="group lg:hidden">
+      <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 px-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+        <span class="group-open:hidden">Menu</span><span class="hidden group-open:inline">Close</span>
+        <svg class="h-5 w-5" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path class="group-open:hidden" d="M3 6h14M3 10h14M3 14h14" />
+          <path class="hidden group-open:block" d="M5 5l10 10M15 5L5 15" />
+        </svg>
+      </summary>
+      <nav aria-label="Main" class:list={['absolute inset-x-0 top-full border-t shadow-lg', dark ? 'border-olive-deep bg-olive' : 'border-stone bg-ivory']}>
+        <ul class="wrap grid py-3">
+          {
+            NAV.map((item) => (
+              <li>
+                <a href={item.href} aria-current={path === item.href ? 'page' : undefined} class="block py-3 text-lg font-medium no-underline">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>

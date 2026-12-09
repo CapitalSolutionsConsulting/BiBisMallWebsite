@@ -1,0 +1,28 @@
+---
+import Logo from './Logo.astro';
+import { NAV, SITE, fullAddress } from '../lib/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-olive-deep text-ivory">
+  <div class="wrap grid gap-12 py-16 md:grid-cols-[auto_1fr_1fr] md:gap-16">
+    <Logo tone="reversed" class="h-36 w-auto" />
+    <div class="space-y-3">
+      <p class="font-display text-2xl leading-snug">{SITE.tagline.join(' ')}</p>
+      <address class="not-italic text-ivory/80">
+        {fullAddress}<br />
+        <a class="underline decoration-gold underline-offset-4 hover:text-gold" href={SITE.mapsUrl} rel="noopener" target="_blank">Get directions</a>
+      </address>
+      <p class="text-ivory/80">Soft opening {SITE.opening}.</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul class="grid gap-2">
+        {NAV.map((item) => <li><a class="no-underline hover:text-gold" href={item.href}>{item.label}</a></li>)}
+        <li><a class="no-underline hover:text-gold" href="/privacy/">Privacy</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="border-t border-ivory/15">
+    <p class="wrap py-5 text-xs text-ivory/70">© {year} {SITE.name}. Images on this site are concept renderings unless noted.</p>
+  </div>
+</footer>

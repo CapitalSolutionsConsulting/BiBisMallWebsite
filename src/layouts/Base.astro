@@ -1,0 +1,47 @@
+---
+import '@fontsource-variable/playfair-display';
+import '@fontsource-variable/montserrat';
+import '../styles/global.css';
+import playfairUrl from '@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2?url';
+import montserratUrl from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
+import Seo from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Analytics from '../components/Analytics.astro';
+import { shoppingCenterLd } from '../lib/schema';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+  headerTone?: 'ivory' | 'olive';
+  jsonLd?: Record<string, unknown>[];
+}
+const { headerTone, jsonLd = [], ...seo } = Astro.props;
+const site = Astro.site ?? new URL(Astro.url.origin);
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1f3b24" />
+    <link rel="preload" href={playfairUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={montserratUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <Seo {...seo} jsonLd={[shoppingCenterLd(site), ...jsonLd]} />
+    <slot name="head" />
+  </head>
+  <body class="min-h-dvh flex flex-col">
+    <Header tone={headerTone} />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <Analytics />
+  </body>
+</html>
