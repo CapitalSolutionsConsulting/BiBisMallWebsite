@@ -1,0 +1,51 @@
+---
+import { PUBLIC_GA4_ID } from 'astro:env/client';
+// GA4 with Google Consent Mode v2: analytics stay off until the visitor accepts.
+---
+
+{
+  PUBLIC_GA4_ID && (
+    <>
+      <script is:inline define:vars={{ id: PUBLIC_GA4_ID }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        window.gtag = gtag;
+        var choice = localStorage.getItem('bibis-consent');
+        gtag('consent', 'default', {
+          ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+          analytics_storage: choice === 'granted' ? 'granted' : 'denied',
+        });
+        gtag('js', new Date());
+        gtag('config', id);
+        window.addEventListener('load', function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+          document.head.appendChild(s);
+        });
+      </script>
+      <div id="consent" class="fixed inset-x-3 bottom-3 z-50 mx-auto hidden max-w-xl rounded-[2px] border border-stone bg-ivory p-4 text-sm shadow-lg sm:inset-x-6" role="region" aria-label="Cookie choice">
+        <p>We use Google Analytics cookies to see which pages are useful. Nothing is set unless you allow it. <a class="link" href="/privacy/">Privacy</a></p>
+        <div class="mt-3 flex gap-3">
+          <button type="button" class="btn btn-primary min-h-10 py-2" data-consent="granted">Allow analytics</button>
+          <button type="button" class="btn btn-outline min-h-10 py-2 text-olive" data-consent="denied">No thanks</button>
+        </div>
+      </div>
+      <script is:inline>
+        (function () {
+          var box = document.getElementById('consent');
+          if (!box || localStorage.getItem('bibis-consent')) return;
+          box.classList.remove('hidden');
+          box.addEventListener('click', function (e) {
+            var v = e.target.closest('[data-consent]');
+            if (!v) return;
+            var choice = v.getAttribute('data-consent');
+            localStorage.setItem('bibis-consent', choice);
+            window.gtag && window.gtag('consent', 'update', { analytics_storage: choice });
+            box.remove();
+          });
+        })();
+      </script>
+    </>
+  )
+}
