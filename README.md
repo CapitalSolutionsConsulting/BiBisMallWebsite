@@ -58,6 +58,8 @@ SITE_URL=https://bibismall.ca PUBLIC_TURNSTILE_SITE_KEY=... PUBLIC_GA4_ID=G-... 
 
 `PUBLIC_*` values are inlined at build time, so set them where the build runs (locally or in Workers Builds settings). The Cloudflare adapter also declares a `SESSION` KV binding; Wrangler provisions it on first deploy. Then add the custom domain under the Worker's Settings > Domains & Routes.
 
+Pushes to `main` deploy automatically through Cloudflare Workers Builds, which is connected to this GitHub repo. The `name` in `wrangler.jsonc` must stay `bibismallwebsite` to match the Worker in the Cloudflare dashboard, or the build stops with a name mismatch.
+
 ## SEO and analytics
 
 - Per-page title, description, canonical and Open Graph tags (`src/components/Seo.astro`)
