@@ -1,11 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import ArchImage from '../components/ArchImage.astro';
+import ArchIntro from '../components/ArchIntro.astro';
+import HeroScene from '../components/HeroScene.astro';
 import Photo from '../components/Photo.astro';
 import { Picture } from 'astro:assets';
 import { SITE, fullAddress } from '../lib/site';
-import hero from '../assets/renderings/storefront-wide.jpg';
 import sitePlan from '../assets/renderings/site-plan.jpg';
 
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
@@ -18,34 +18,31 @@ const maxSize = Math.max(...sizes);
 ---
 
 <Base headerTone="olive">
-  <!-- Hero: the arch is the signature. Tagline set as the display type. -->
-  <section class="relative overflow-hidden bg-olive text-ivory">
-    <div class="wrap grid items-end gap-10 pb-0 pt-10 md:grid-cols-[1.1fr_1fr] md:gap-16 md:pt-16 lg:pt-20">
-      <div class="pb-12 md:pb-24">
-        <h1 class="font-display text-[clamp(3rem,9vw,6.5rem)] leading-[0.95] font-medium tracking-tight">
-          {SITE.tagline.map((word) => <span class="block">{word}</span>)}
-          <span class="sr-only">{SITE.name}, {fullAddress}</span>
-        </h1>
-        <p class="mt-8 max-w-md text-lg text-ivory/85">
+  <ArchIntro />
+
+  <!-- Hero: the proposed building, alive with passers-by. The arch doorway intro opens onto it. -->
+  <section class="relative isolate overflow-hidden bg-olive text-ivory md:h-[clamp(38rem,calc(100svh-4.75rem),56rem)]">
+    <HeroScene
+      alt="Concept rendering of the renovated Bibi's Mall frontage on a sunny day: an arched cream-stone Bibi's Market entrance with gold lettering, a row of glass storefronts and a parking lot, with people walking by."
+      class="relative h-[50svh] min-h-72 [--zoom:1.45] md:absolute md:inset-0 md:h-auto md:[--zoom:1]"
+    />
+    <div class="pointer-events-none absolute inset-x-0 top-[calc(max(50svh,18rem)-7rem)] h-28 bg-gradient-to-b from-transparent to-olive md:hidden" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[58%] bg-gradient-to-t from-olive from-35% via-olive/80 to-transparent md:block" aria-hidden="true"></div>
+    <div class="wrap relative pb-14 md:absolute md:inset-x-0 md:bottom-0 md:pb-16 lg:pb-20">
+      <h1 class="font-display text-[clamp(2.75rem,10vw,3.75rem)] leading-[0.98] font-medium tracking-tight md:text-[clamp(3rem,5.4vw,4.75rem)]">
+        {SITE.tagline.map((word) => <span class="block md:inline md:not-last:mr-[0.25em]">{word}</span>)}
+        <span class="sr-only">{SITE.name}, {fullAddress}</span>
+      </h1>
+      <div class="mt-6 flex flex-col gap-8 md:mt-8 md:flex-row md:items-end md:justify-between md:gap-12">
+        <p class="max-w-xl text-lg text-ivory/90">
           Bibi’s Mall is under construction at 1644 Bank Street, Ottawa. A supermarket, a clinic, a cafeteria and everyday
           services under one roof, with a soft opening planned for {SITE.opening}.
         </p>
-        <div class="mt-10 flex flex-wrap gap-4">
+        <div class="flex shrink-0 flex-wrap gap-4">
           <a href="/shops-services/" class="btn btn-gold">See what’s coming</a>
           <a href="/lease-a-space/" class="btn btn-outline text-ivory">Lease a space</a>
         </div>
       </div>
-      <ArchImage
-        src={hero}
-        alt="Concept rendering of the arched Bibi's Market entrance in cream stone, with gold lettering and the tagline Goodness. Blessings. Community."
-        sizes="(min-width: 768px) 45vw, 90vw"
-        loading="eager"
-        priority
-        animate
-        trim="ivory"
-        position="13% center"
-        class="mx-auto w-full max-w-md md:max-w-none"
-      />
     </div>
   </section>
 
