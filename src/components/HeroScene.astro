@@ -1,0 +1,204 @@
+---
+import { Picture } from 'astro:assets';
+import Walker from './Walker.astro';
+import building from '../assets/renderings/storefront-hero.jpg';
+
+/**
+ * The home hero background: the proposed building, with a few small figures walking past and
+ * into the Bibi's entrance on a loop. The stage keeps the rendering's aspect ratio and covers its
+ * container (container query units), so the figures stay on the sidewalk at every size.
+ * With reduced motion the figures stand still.
+ */
+interface Props {
+  alt: string;
+  class?: string;
+}
+const { alt, class: className } = Astro.props;
+---
+
+<div class:list={['hero-scene', className]}>
+  <div class="stage">
+    <Picture
+      src={building}
+      alt={alt}
+      widths={[900, 1300, 1859]}
+      sizes="(max-width: 767px) 1100px, 1860px"
+      formats={['avif', 'webp']}
+      loading="eager"
+      fetchpriority="high"
+      class="stage-img"
+    />
+    <div class="people" aria-hidden="true">
+      <Walker class="w-back" coat="#3d4a5c" legs="#2a2f38" flip scale={0.94} />
+      <Walker class="w-exit" coat="#7a2e2e" legs="#2b2622" skin="#8a6a52" bag="#c4a962" flip />
+      <Walker class="w-enter" coat="#2f4a3a" legs="#24282a" skin="#6d5241" />
+      <Walker class="w-front" coat="#5c3d27" legs="#1f2326" skin="#a07c62" bag="#fbf9f1" />
+      <Walker class="w-pair-a" coat="#6b6f74" legs="#2a2c30" skin="#4a3527" flip />
+      <Walker class="w-pair-b" coat="#c4a962" legs="#33302a" skin="#4a3527" flip scale={0.62} />
+    </div>
+  </div>
+</div>
+
+<style>
+  .hero-scene {
+    container-type: size;
+    overflow: hidden;
+  }
+  /* Cover the container while keeping the rendering's 1859:846 ratio. Focus on the Bibi's entrance (26% across, 40% down).
+     Set --zoom above 1 to crop in further (used on small screens). */
+  .stage {
+    --ratio: 2.1974;
+    --w: calc(max(100cqw, 100cqh * var(--ratio)) * var(--zoom, 1));
+    --h: calc(max(100cqh, 100cqw / var(--ratio)) * var(--zoom, 1));
+    position: absolute;
+    top: clamp(100cqh - var(--h), 50cqh - 0.4 * var(--h), 0px);
+    left: clamp(100cqw - var(--w), 50cqw - 0.262 * var(--w), 0px);
+    width: var(--w);
+    height: var(--h);
+    transform-origin: 26% 55%;
+    animation: drift 38s ease-in-out infinite alternate;
+  }
+  .stage :global(picture),
+  .stage :global(.stage-img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .people {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Each walker spans the stage, so translateX percentages are fractions of the stage width. */
+  .people :global(.walker) {
+    --y: 57%; /* feet line */
+    position: absolute;
+    inset: 0;
+    animation: var(--route) var(--dur) linear var(--delay, 0s) infinite;
+    will-change: transform, opacity;
+  }
+  .people :global(.figure) {
+    --fh: calc(9.4% * var(--s, 1));
+    position: absolute;
+    left: 0;
+    top: calc(var(--y) - var(--fh));
+    height: var(--fh);
+    aspect-ratio: 2 / 5;
+    overflow: visible;
+    transform: translateX(-50%);
+  }
+  .people :global(.figure--flip) {
+    transform: translateX(-50%) scaleX(-1);
+  }
+  .people :global(.limb) {
+    transform-box: fill-box;
+    transform-origin: 50% 4%;
+    animation: swing 0.55s ease-in-out infinite alternate;
+  }
+  .people :global(.leg-b),
+  .people :global(.arm-f) {
+    animation-delay: -0.55s;
+  }
+  .people :global(.arm-f),
+  .people :global(.arm-b) {
+    animation-name: swing-arm;
+  }
+  .people :global(.bob) {
+    animation: bob 0.275s ease-in-out infinite alternate;
+  }
+
+  /* Routes. Doors of the Bibi's entrance are centred at 26.2% across, sills at 55.6% down. */
+  .people :global(.w-front) {
+    --y: 57.8%;
+    --route: walk-lr;
+    --dur: 30s;
+    --delay: -9s;
+  }
+  .people :global(.w-back) {
+    --y: 56.2%;
+    --route: walk-rl;
+    --dur: 36s;
+    --delay: -20s;
+  }
+  .people :global(.w-enter) {
+    --y: 57%;
+    --route: enter;
+    --dur: 24s;
+    --delay: -5s;
+  }
+  .people :global(.w-exit) {
+    --y: 57%;
+    --route: exit;
+    --dur: 26s;
+    --delay: -14s;
+  }
+  .people :global(.w-pair-a),
+  .people :global(.w-pair-b) {
+    --y: 57.6%;
+    --route: walk-rl;
+    --dur: 44s;
+    --delay: -38s;
+  }
+  .people :global(.w-pair-b) {
+    --route: walk-rl-child;
+    --y: 58%;
+  }
+
+  @keyframes walk-lr {
+    from { transform: translateX(-3%); }
+    to { transform: translateX(103%); }
+  }
+  @keyframes walk-rl {
+    from { transform: translateX(103%); }
+    to { transform: translateX(-3%); }
+  }
+  @keyframes walk-rl-child {
+    from { transform: translateX(104.2%); }
+    to { transform: translateX(-1.8%); }
+  }
+  @keyframes enter {
+    0% { transform: translateX(78%); opacity: 0; }
+    3% { opacity: 1; }
+    62% { transform: translateX(26.2%) translateY(0); opacity: 1; }
+    68%, 100% { transform: translateX(26.2%) translateY(-1.4%); opacity: 0; }
+  }
+  @keyframes exit {
+    0%, 30% { transform: translateX(26.6%) translateY(-1.4%); opacity: 0; }
+    36% { transform: translateX(26.2%) translateY(0); opacity: 1; }
+    97% { opacity: 1; }
+    100% { transform: translateX(-3%) translateY(0); opacity: 0; }
+  }
+  @keyframes swing {
+    from { transform: rotate(19deg); }
+    to { transform: rotate(-19deg); }
+  }
+  @keyframes swing-arm {
+    from { transform: rotate(14deg); }
+    to { transform: rotate(-14deg); }
+  }
+  @keyframes bob {
+    from { transform: translateY(0); }
+    to { transform: translateY(-1.2px); }
+  }
+  @keyframes drift {
+    from { transform: scale(1); }
+    to { transform: scale(1.045); }
+  }
+
+  /* Reduced motion: a still scene, with the figures standing in place. */
+  @media (prefers-reduced-motion: reduce) {
+    .stage,
+    .people :global(.walker),
+    .people :global(.limb),
+    .people :global(.bob) {
+      animation: none;
+    }
+    .people :global(.w-front) { transform: translateX(62%); }
+    .people :global(.w-back) { transform: translateX(44%); }
+    .people :global(.w-enter) { transform: translateX(31%); }
+    .people :global(.w-exit) { transform: translateX(20%); }
+    .people :global(.w-pair-a) { transform: translateX(82%); }
+    .people :global(.w-pair-b) { transform: translateX(83.2%); }
+  }
+</style>

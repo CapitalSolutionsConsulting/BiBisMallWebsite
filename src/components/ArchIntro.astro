@@ -1,0 +1,235 @@
+---
+/**
+ * Page-load intro for the home page: the Bibi's arch doorway in olive and gold. The doors open and the view
+ * moves through the arch into the hero. About 2.5 seconds, pure CSS, so it finishes even without JavaScript.
+ * Plays once per browser session; skipped for reduced motion. Click, Escape or the button skips it.
+ * Add ?intro to the URL to see it again.
+ */
+---
+
+<script is:inline>
+  try {
+    var d = document.documentElement;
+    var force = /[?&]intro\b/.test(location.search);
+    if (!force && (sessionStorage.getItem('bibi-intro') || matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      d.classList.add('intro-off');
+    } else {
+      sessionStorage.setItem('bibi-intro', '1');
+    }
+  } catch (e) {}
+</script>
+
+<div class="intro" id="intro">
+  <div class="door" aria-hidden="true">
+    <div class="leaf leaf-l"><span class="handle"></span><div class="face"><span class="word"><span class="bibis">Bibi’s</span><span class="mall">MALL</span></span></div></div>
+    <div class="leaf leaf-r"><span class="handle"></span><div class="face"><span class="word"><span class="bibis">Bibi’s</span><span class="mall">MALL</span></span></div></div>
+    <svg class="trim" viewBox="0 0 400 540" preserveAspectRatio="none">
+      <path d="M2 540V200A198 198 0 0 1 398 200V540" pathLength="1" vector-effect="non-scaling-stroke" />
+    </svg>
+  </div>
+  <button type="button" class="skip" id="intro-skip">Skip intro</button>
+</div>
+
+<script>
+  const intro = document.getElementById('intro');
+  if (intro && !document.documentElement.classList.contains('intro-off')) {
+    const skip = () => {
+      intro.classList.add('is-skipped');
+      window.removeEventListener('keydown', onKey);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') skip();
+    };
+    intro.addEventListener('click', skip);
+    window.addEventListener('keydown', onKey);
+    intro.addEventListener('animationend', (e) => {
+      if (e.target === intro) window.removeEventListener('keydown', onKey);
+    });
+  }
+</script>
+
+<style>
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    cursor: pointer;
+    animation: intro-out 0.45s ease 2.2s forwards;
+  }
+  :global(.intro-off) .intro {
+    display: none;
+  }
+  .intro.is-skipped {
+    animation: intro-out 0.25s ease forwards;
+  }
+
+  /* The doorway. Its huge spread shadow is the olive wall around the arch, so scaling the door zooms through it. */
+  .door {
+    position: relative;
+    width: min(64vw, 42svh, 21rem);
+    aspect-ratio: 400 / 540;
+    border-radius: 9999px 9999px 0 0;
+    box-shadow: 0 0 0 200vmax var(--color-olive);
+    overflow: hidden;
+    perspective: 900px;
+    transform-origin: 50% 62%;
+    animation: through 1.15s cubic-bezier(0.55, 0, 0.85, 0.35) 1.25s forwards;
+  }
+  .leaf {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    overflow: hidden;
+    background: var(--color-olive-deep);
+    backface-visibility: hidden;
+  }
+  .leaf-l {
+    left: 0;
+    transform-origin: 0 50%;
+    animation: open-l 1s cubic-bezier(0.6, 0, 0.3, 1) 0.95s forwards;
+  }
+  .leaf-r {
+    right: 0;
+    transform-origin: 100% 50%;
+    animation: open-r 1s cubic-bezier(0.6, 0, 0.3, 1) 0.95s forwards;
+  }
+  /* A gold lever handle on each leaf at the meeting edge. It turns down, then the doors open. */
+  .handle {
+    position: absolute;
+    z-index: 1;
+    top: 54%;
+    width: 22%;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(var(--color-gold), color-mix(in srgb, var(--color-gold) 70%, #000));
+    animation: turn-l 0.3s cubic-bezier(0.5, 0, 0.3, 1) 0.6s forwards;
+  }
+  .handle::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--color-gold);
+    box-shadow: inset 0 -1px 2px color-mix(in srgb, #000 35%, transparent);
+    transform: translateY(-50%);
+  }
+  .leaf-l .handle {
+    right: 9%;
+    transform-origin: calc(100% - 5px) 50%;
+  }
+  .leaf-l .handle::before { right: -1px; }
+  .leaf-r .handle {
+    left: 9%;
+    transform-origin: 5px 50%;
+    animation-name: turn-r;
+  }
+  .leaf-r .handle::before { left: -1px; }
+
+  /* The wordmark spans both leaves and splits as they open. */
+  .face {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 200%;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding-top: 30%;
+  }
+  .leaf-r .face {
+    right: 0;
+  }
+  .word {
+    display: grid;
+    justify-items: center;
+    font-family: var(--font-display);
+    line-height: 1;
+    opacity: 0;
+    animation: word-in 0.6s ease-out 0.2s forwards;
+  }
+  .bibis {
+    color: var(--color-ivory);
+    font-size: clamp(2.25rem, 9vw, 3.75rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .mall {
+    margin-top: 0.5em;
+    padding-left: 0.6em;
+    color: var(--color-gold);
+    font-size: clamp(0.85rem, 3.4vw, 1.4rem);
+    font-weight: 500;
+    letter-spacing: 0.6em;
+  }
+
+  .trim {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .trim path {
+    fill: none;
+    stroke: var(--color-gold);
+    stroke-width: 3;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 0.85s cubic-bezier(0.65, 0, 0.35, 1) 0.05s forwards;
+  }
+
+  .skip {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-ivory) 50%, transparent);
+    border-radius: var(--radius-btn);
+    color: var(--color-ivory);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    background: transparent;
+    cursor: pointer;
+  }
+  .skip:hover {
+    background: color-mix(in srgb, var(--color-ivory) 12%, transparent);
+  }
+
+  @keyframes draw {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes word-in {
+    from { opacity: 0; transform: translateY(0.4rem); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes turn-l {
+    to { transform: rotate(-38deg); }
+  }
+  @keyframes turn-r {
+    to { transform: rotate(38deg); }
+  }
+  @keyframes open-l {
+    to { transform: rotateY(100deg); }
+  }
+  @keyframes open-r {
+    to { transform: rotateY(-100deg); }
+  }
+  @keyframes through {
+    to { transform: scale(9); }
+  }
+  @keyframes intro-out {
+    to { opacity: 0; visibility: hidden; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .intro { display: none; }
+  }
+</style>
