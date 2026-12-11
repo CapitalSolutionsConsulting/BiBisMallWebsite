@@ -1,0 +1,38 @@
+---
+/**
+ * A small floating "Get opening updates" pill, bottom right, from tablet width up. It appears after the first
+ * screen and steps aside while the sign-up form or the footer is on screen. Without JavaScript it always shows.
+ */
+const onHome = Astro.url.pathname === '/';
+---
+
+<a href={onHome ? '#updates' : '/#updates'} class="floating-cta btn btn-gold fixed bottom-5 right-5 z-30 hidden md:inline-flex" data-floating-cta>
+  Get opening updates <span class="arrow" aria-hidden="true">→</span>
+</a>
+
+<script>
+  const cta = document.querySelector<HTMLElement>('[data-floating-cta]');
+  if (cta) {
+    const blockers = new Set<Element>();
+    const update = () => cta.classList.toggle('is-hidden', window.scrollY < innerHeight * 0.7 || blockers.size > 0);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? blockers.add(e.target) : blockers.delete(e.target)));
+      update();
+    });
+    document.querySelectorAll('#updates, footer, [data-no-cta]').forEach((el) => io.observe(el));
+    addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>
+
+<style>
+  .floating-cta {
+    border: 1px solid color-mix(in srgb, var(--color-olive) 18%, transparent);
+    transition: opacity 250ms ease, transform 250ms var(--ease-out), visibility 250ms;
+  }
+  .floating-cta:global(.is-hidden) {
+    opacity: 0;
+    transform: translateY(0.75rem);
+    visibility: hidden;
+  }
+</style>

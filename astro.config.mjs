@@ -10,6 +10,8 @@ const SITE = process.env.SITE_URL ?? 'https://bibismall.ca';
 export default defineConfig({
   site: SITE,
   trailingSlash: 'ignore',
+  // Inline CSS so the hero paints without waiting on a stylesheet request.
+  build: { inlineStylesheets: 'always' },
   adapter: cloudflare({
     // Optimise images at build time so no Images binding is needed.
     imageService: 'compile',

@@ -7,6 +7,7 @@ import montserratUrl from '@fontsource-variable/montserrat/files/montserrat-lati
 import Seo from '../components/Seo.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import FloatingCta from '../components/FloatingCta.astro';
 import Analytics from '../components/Analytics.astro';
 import { shoppingCenterLd } from '../lib/schema';
 
@@ -15,10 +16,11 @@ interface Props {
   description?: string;
   image?: string;
   noindex?: boolean;
-  headerTone?: 'ivory' | 'olive';
+  /** home page: the header floats over the hero */
+  overlayHeader?: boolean;
   jsonLd?: Record<string, unknown>[];
 }
-const { headerTone, jsonLd = [], ...seo } = Astro.props;
+const { overlayHeader = false, jsonLd = [], ...seo } = Astro.props;
 const site = Astro.site ?? new URL(Astro.url.origin);
 ---
 
@@ -37,11 +39,12 @@ const site = Astro.site ?? new URL(Astro.url.origin);
     <slot name="head" />
   </head>
   <body class="min-h-dvh flex flex-col">
-    <Header tone={headerTone} />
+    <Header overlay={overlayHeader} />
     <main id="main" class="flex-1">
       <slot />
     </main>
     <Footer />
+    <FloatingCta />
     <Analytics />
   </body>
 </html>

@@ -14,6 +14,7 @@
     if (!force && (sessionStorage.getItem('bibi-intro') || matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       d.classList.add('intro-off');
     } else {
+      d.classList.add('intro-on');
       sessionStorage.setItem('bibi-intro', '1');
     }
   } catch (e) {}
@@ -23,10 +24,13 @@
   <div class="door" aria-hidden="true">
     <div class="leaf leaf-l"><span class="handle"></span><div class="face"><span class="word"><span class="bibis">Bibi’s</span><span class="mall">MALL</span></span></div></div>
     <div class="leaf leaf-r"><span class="handle"></span><div class="face"><span class="word"><span class="bibis">Bibi’s</span><span class="mall">MALL</span></span></div></div>
+    <span class="seam"></span>
     <svg class="trim" viewBox="0 0 400 540" preserveAspectRatio="none">
       <path d="M2 540V200A198 198 0 0 1 398 200V540" pathLength="1" vector-effect="non-scaling-stroke" />
+      <path class="inner" d="M16 540V200A184 184 0 0 1 384 200V540" pathLength="1" vector-effect="non-scaling-stroke" />
     </svg>
   </div>
+  <p class="tagline" aria-hidden="true"><span>Goodness.</span> <span>Blessings.</span> <span>Community.</span></p>
   <button type="button" class="skip" id="intro-skip">Skip intro</button>
 </div>
 
@@ -84,18 +88,41 @@
     bottom: 0;
     width: 50%;
     overflow: hidden;
-    background: var(--color-olive-deep);
+    background:
+      linear-gradient(90deg, transparent 0 calc(100% - 1px), color-mix(in srgb, var(--color-gold) 45%, transparent) 0),
+      linear-gradient(90deg, #0f2113, var(--color-olive-deep) 55%, #1a3520);
     backface-visibility: hidden;
+  }
+  .leaf-r {
+    background:
+      linear-gradient(270deg, transparent 0 calc(100% - 1px), color-mix(in srgb, var(--color-gold) 45%, transparent) 0),
+      linear-gradient(270deg, #0f2113, var(--color-olive-deep) 55%, #1a3520);
+  }
+  /* A recessed panel on each leaf, and shade that deepens as the leaf swings away from the light. */
+  .leaf::before {
+    content: '';
+    position: absolute;
+    inset: 46% 16% 7%;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 22%, transparent);
+    border-radius: 1px;
+  }
+  .leaf::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    animation: shade 1s var(--ease-door) 0.95s forwards;
   }
   .leaf-l {
     left: 0;
     transform-origin: 0 50%;
-    animation: open-l 1s cubic-bezier(0.6, 0, 0.3, 1) 0.95s forwards;
+    animation: open-l 1s var(--ease-door) 0.95s forwards;
   }
   .leaf-r {
     right: 0;
     transform-origin: 100% 50%;
-    animation: open-r 1s cubic-bezier(0.6, 0, 0.3, 1) 0.95s forwards;
+    animation: open-r 1s var(--ease-door) 0.95s forwards;
   }
   /* A gold lever handle on each leaf at the meeting edge. It turns down, then the doors open. */
   .handle {
@@ -151,7 +178,7 @@
     font-family: var(--font-display);
     line-height: 1;
     opacity: 0;
-    animation: word-in 0.6s ease-out 0.2s forwards;
+    animation: word-in 0.6s var(--ease-out) 0.2s forwards;
   }
   .bibis {
     color: var(--color-ivory);
@@ -168,6 +195,43 @@
     letter-spacing: 0.6em;
   }
 
+  /* Warm light leaking through the gap once the handles turn. */
+  .seam {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    translate: -50% 0;
+    background: linear-gradient(transparent, #fff3d6 30%, #fff3d6 80%, transparent);
+    box-shadow: 0 0 18px 4px color-mix(in srgb, #ffe2a3 55%, transparent);
+    opacity: 0;
+    animation: seam 0.75s ease-out 0.7s forwards;
+  }
+
+  .tagline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% + min(64vw, 42svh, 21rem) * 0.675 + 1.6rem);
+    display: flex;
+    justify-content: center;
+    gap: 0.5em;
+    color: var(--color-ivory);
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 2.4vw, 1.25rem);
+    pointer-events: none;
+    animation: tagline-out 0.35s ease-in 1.2s forwards;
+  }
+  .tagline span {
+    opacity: 0;
+    animation: word-in 0.6s var(--ease-out) forwards;
+  }
+  .tagline span:nth-child(1) { animation-delay: 0.35s; }
+  .tagline span:nth-child(2) { animation-delay: 0.47s; color: var(--color-gold); }
+  .tagline span:nth-child(3) { animation-delay: 0.59s; }
+
   .trim {
     position: absolute;
     inset: 0;
@@ -181,7 +245,12 @@
     stroke-width: 3;
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    animation: draw 0.85s cubic-bezier(0.65, 0, 0.35, 1) 0.05s forwards;
+    animation: draw 0.85s var(--ease-in-out) 0.05s forwards;
+  }
+  .trim .inner {
+    stroke-width: 1;
+    opacity: 0.7;
+    animation-delay: 0.2s;
   }
 
   .skip {
@@ -209,6 +278,17 @@
   @keyframes word-in {
     from { opacity: 0; transform: translateY(0.4rem); }
     to { opacity: 1; transform: none; }
+  }
+  @keyframes shade {
+    to { opacity: 0.55; }
+  }
+  @keyframes seam {
+    0% { opacity: 0; }
+    40% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes tagline-out {
+    to { opacity: 0; transform: translateY(0.5rem); }
   }
   @keyframes turn-l {
     to { transform: rotate(-38deg); }
