@@ -10,9 +10,11 @@ const err = (k: string) => (fieldErrors as Record<string, string[] | undefined>)
 const formError = result?.error && !isInputError(result.error) ? result.error.message : undefined;
 const state = result?.data ? 'success' : result?.error ? 'error' : 'idle';
 const unit = Astro.url.searchParams.get('unit') ?? '';
+const suite = (Astro.url.searchParams.get('space') ?? '').slice(0, 60);
 ---
 
 <FormStatus
+  form="leasing"
   state={state}
   successTitle="Thanks, we’ve received your enquiry."
   successBody="Our leasing team will be in touch by email to talk about space and timing."
@@ -50,7 +52,7 @@ const unit = Astro.url.searchParams.get('unit') ?? '';
         </div>
         <div class="field">
           <label for="l-space">Space needed <span class="font-normal text-ink-muted">(optional)</span></label>
-          <input id="l-space" name="space" value={unit ? `Unit ${unit}` : undefined} aria-describedby="l-space-hint" />
+          <input id="l-space" name="space" value={unit ? `Unit ${unit}` : suite || undefined} aria-describedby="l-space-hint" />
           <p id="l-space-hint" class="hint">A unit number or an estimate in square feet is fine.</p>
         </div>
       </div>

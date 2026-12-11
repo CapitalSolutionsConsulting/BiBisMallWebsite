@@ -1,0 +1,65 @@
+---
+import { actions, isInputError } from 'astro:actions';
+import { INTERESTS } from '../actions';
+import Turnstile from './Turnstile.astro';
+import FormStatus from './FormStatus.astro';
+
+/**
+ * "Get opening updates" sign-up. It always posts to the News & events page, which renders on demand,
+ * so the form can sit on prerendered pages such as the home page too.
+ */
+interface Props {
+  tone?: 'light' | 'dark';
+}
+const { tone = 'light' } = Astro.props;
+const result = Astro.getActionResult(actions.subscribe);
+const fieldErrors = result?.error && isInputError(result.error) ? result.error.fields : {};
+const emailErr = (fieldErrors as Record<string, string[] | undefined>).email?.[0];
+const formError = result?.error && !isInputError(result.error) ? result.error.message : undefined;
+const state = result?.data ? 'success' : result?.error ? 'error' : 'idle';
+const dark = tone === 'dark';
+---
+
+<div>
+<div class:list={[dark && 'text-ink']}>
+  <FormStatus
+    form="updates"
+    state={state}
+    successTitle="You’re on the list."
+    successBody="We’ll email you about tours, events and the opening date. You can unsubscribe at any time."
+    errorBody={formError}
+  />
+</div>
+{
+  state !== 'success' && (
+    <form method="POST" action={`/news-events/${actions.subscribe}#updates`} class="grid gap-6">
+      <div class="field">
+        <label for="u-email" class:list={[dark && 'text-ivory']}>Email</label>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <input id="u-email" name="email" type="email" autocomplete="email" required aria-invalid={emailErr ? 'true' : undefined} aria-describedby={emailErr ? 'u-email-err' : undefined} />
+          <button type="submit" class:list={['btn shrink-0', dark ? 'btn-gold' : 'btn-primary']}>Get updates</button>
+        </div>
+        {emailErr && <p id="u-email-err" class="error">{emailErr}</p>}
+      </div>
+      <fieldset>
+        <legend class:list={['text-sm font-semibold', dark && 'text-ivory']}>
+          What would you like to see at Bibi’s Mall? <span class:list={['font-normal', dark ? 'text-ivory/75' : 'text-ink-muted']}>(optional)</span>
+        </legend>
+        <div class="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+          {Object.entries(INTERESTS).map(([value, label]) => (
+            <label class="flex min-h-6 items-center gap-2">
+              <input type="checkbox" name="interests" value={value} class="h-4 w-4 accent-olive" />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div class="hidden" aria-hidden="true">
+        <label for="u-website">Leave this empty</label>
+        <input id="u-website" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+      <Turnstile />
+    </form>
+  )
+}
+</div>

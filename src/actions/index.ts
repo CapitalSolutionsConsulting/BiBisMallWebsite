@@ -41,7 +41,41 @@ const sendFailed = () =>
     message: 'Your message could not be sent right now. Please try again in a few minutes.',
   });
 
+export const INTERESTS = {
+  bakery: 'Bakery or café',
+  restaurant: 'Restaurant',
+  health: 'Health services',
+  kids: 'Kids’ activities',
+  services: 'Everyday services',
+  events: 'Community events',
+} as const;
+
 export const server = {
+  subscribe: defineAction({
+    accept: 'form',
+    input: z.object({
+      email,
+      interests: z.array(z.enum(keys(INTERESTS))).max(10).nullish(),
+      website: honeypot,
+      'cf-turnstile-response': turnstile,
+    }),
+    handler: async (input, ctx) => {
+      await guard(input['cf-turnstile-response'], input.website, ctx.request.headers.get('cf-connecting-ip'));
+      const picked = (input.interests ?? []).map((k) => INTERESTS[k]).join(', ');
+      const ok = await sendEnquiry({
+        inbox: 'general',
+        subject: `Opening updates sign-up: ${input.email}`,
+        replyTo: input.email,
+        fields: [
+          ['Email', input.email],
+          ['Would like to see', picked || undefined],
+        ],
+      });
+      if (!ok) throw sendFailed();
+      return { ok: true };
+    },
+  }),
+
   contact: defineAction({
     accept: 'form',
     input: z.object({

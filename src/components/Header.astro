@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { NAV } from '../lib/site';
+import { NAV, LEASE_LINK, SAMPLE_CONTENT } from '../lib/site';
 
 interface Props {
   tone?: 'ivory' | 'olive';
@@ -10,6 +10,13 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
 const dark = tone === 'olive';
 ---
 
+{
+  SAMPLE_CONTENT && (
+    <p class="bg-stone px-4 py-2 text-center text-xs text-ink">
+      Preview for review: contact details, prices, events and dates on this site are placeholders.
+    </p>
+  )
+}
 <header class:list={['relative z-20', dark ? 'bg-olive text-ivory' : 'border-b border-stone bg-ivory text-olive']}>
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-ivory focus:px-4 focus:py-2 focus:text-olive">
     Skip to content
@@ -38,6 +45,15 @@ const dark = tone === 'olive';
             </li>
           ))
         }
+        <li>
+          <a
+            href={LEASE_LINK.href}
+            aria-current={path === LEASE_LINK.href ? 'page' : undefined}
+            class:list={['btn min-h-10 py-2', dark ? 'btn-gold' : 'btn-primary']}
+          >
+            {LEASE_LINK.label}
+          </a>
+        </li>
       </ul>
     </nav>
 
@@ -60,6 +76,11 @@ const dark = tone === 'olive';
               </li>
             ))
           }
+          <li class="pb-3 pt-2">
+            <a href={LEASE_LINK.href} aria-current={path === LEASE_LINK.href ? 'page' : undefined} class:list={['btn w-full', dark ? 'btn-gold' : 'btn-primary']}>
+              {LEASE_LINK.label}
+            </a>
+          </li>
         </ul>
       </nav>
     </details>

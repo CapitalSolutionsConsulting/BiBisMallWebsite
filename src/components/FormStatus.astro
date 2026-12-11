@@ -4,8 +4,10 @@ interface Props {
   successTitle: string;
   successBody: string;
   errorBody?: string;
+  /** Sent to GA4 as the lead event's form name when the form succeeds. */
+  form?: string;
 }
-const { state, successTitle, successBody, errorBody } = Astro.props;
+const { state, successTitle, successBody, errorBody, form = 'form' } = Astro.props;
 ---
 
 {
@@ -13,6 +15,9 @@ const { state, successTitle, successBody, errorBody } = Astro.props;
     <div role="status" class="border-l-4 border-olive bg-white p-6">
       <p class="font-display text-xl text-olive">{successTitle}</p>
       <p class="mt-2">{successBody}</p>
+      <script is:inline define:vars={{ form }}>
+        window.gtag && window.gtag('event', 'generate_lead', { form_name: form });
+      </script>
     </div>
   )
 }

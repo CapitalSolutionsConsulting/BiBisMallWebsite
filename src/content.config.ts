@@ -12,7 +12,7 @@ const services = defineCollection({
       name: z.string(),
       summary: z.string(),
       includes: z.array(z.string()).default([]),
-      status: z.enum(['planned', 'proposed', 'open']).default('planned'),
+      status: z.enum(['confirmed', 'planned', 'proposed', 'open']).default('planned'),
       image: image().optional(),
       imageAlt: z.string().optional(),
       order: z.number(),
@@ -51,4 +51,37 @@ const gallery = defineCollection({
     }),
 });
 
-export const collections = { services, units, timeline, gallery };
+// PLACEHOLDER content: spaces, events and news are samples for the client preview.
+const spaces = defineCollection({
+  loader: file('src/content/spaces.json'),
+  schema: z.object({
+    name: z.string(),
+    sqft: z.number().int().positive(),
+    suits: z.string(),
+    status: z.enum(['available', 'in-discussion', 'leased']),
+    order: z.number(),
+  }),
+});
+
+const events = defineCollection({
+  loader: file('src/content/events.json'),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    time: z.string(),
+    place: z.string(),
+    audience: z.enum(['community', 'tenants']),
+    summary: z.string(),
+  }),
+});
+
+const news = defineCollection({
+  loader: file('src/content/news.json'),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    summary: z.string(),
+  }),
+});
+
+export const collections = { services, units, timeline, gallery, spaces, events, news };

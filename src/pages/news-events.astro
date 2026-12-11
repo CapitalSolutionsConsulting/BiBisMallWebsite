@@ -1,0 +1,98 @@
+---
+// Renders on demand so the opening-updates form can show its result here.
+export const prerender = false;
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import UpdatesForm from '../components/UpdatesForm.astro';
+import { breadcrumbLd } from '../lib/schema';
+import { SITE, fullAddress } from '../lib/site';
+import { isoDate, longDate, shortDate } from '../lib/dates';
+
+const events = (await getCollection('events')).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
+const news = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const audience = { community: 'For neighbours', tenants: 'For businesses' } as const;
+const site = Astro.site ?? new URL(Astro.url.origin);
+
+const eventsLd = events.map((e) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: e.data.title,
+  startDate: isoDate(e.data.date),
+  description: e.data.summary,
+  eventStatus: 'https://schema.org/EventScheduled',
+  location: {
+    '@type': 'Place',
+    name: SITE.name,
+    address: fullAddress,
+  },
+  organizer: { '@id': new URL('/#organization', site).href },
+}));
+---
+
+<Base
+  title="News and events"
+  description="News from the Bibi's Mall project at 1644 Bank Street, Ottawa, and upcoming tours, open houses and opening events."
+  jsonLd={[breadcrumbLd(site, [{ name: 'News and events', path: '/news-events/' }]), ...eventsLd]}
+>
+  <PageIntro
+    title="News and events"
+    lede="Follow the project from renovation to opening day, and join us for tours, open houses and celebrations along the way."
+  />
+
+  <section class="section" aria-labelledby="events-heading">
+    <div class="wrap grid gap-12 md:grid-cols-[1fr_2fr] md:gap-16">
+      <div>
+        <h2 id="events-heading" class="text-2xl text-olive md:text-3xl">Upcoming events</h2>
+        <p class="mt-4 text-ink-muted">Events are free. Sign up for updates below and we’ll send details and reminders.</p>
+      </div>
+      <ol class="divide-y divide-stone border-y border-stone">
+        {
+          events.map((e) => (
+            <li id={e.id} class="grid scroll-mt-6 gap-2 py-7 sm:grid-cols-[9.5rem_1fr] sm:gap-8">
+              <p class="text-sm font-semibold text-gold-text">
+                <time datetime={isoDate(e.data.date)}>{longDate(e.data.date)}</time>
+              </p>
+              <div>
+                <h3 class="text-xl text-olive">{e.data.title}</h3>
+                <p class="mt-1 text-sm text-ink-muted">
+                  {e.data.time}, {e.data.place}. {audience[e.data.audience]}.
+                </p>
+                <p class="mt-3 max-w-prose">{e.data.summary}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section border-t border-stone bg-stone-soft" aria-labelledby="news-heading">
+    <div class="wrap grid gap-12 md:grid-cols-[1fr_2fr] md:gap-16">
+      <h2 id="news-heading" class="text-2xl text-olive md:text-3xl">Project news</h2>
+      <div class="grid gap-10">
+        {
+          news.map((n) => (
+            <article id={n.id} class="scroll-mt-6">
+              <p class="text-sm text-ink-muted">
+                <time datetime={isoDate(n.data.date)}>{shortDate(n.data.date)}</time>
+              </p>
+              <h3 class="mt-1 text-xl text-olive">{n.data.title}</h3>
+              <p class="mt-3 max-w-prose">{n.data.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="updates" class="section scroll-mt-4 border-t border-stone" aria-labelledby="updates-heading">
+    <div class="wrap grid gap-12 md:grid-cols-[1fr_2fr] md:gap-16">
+      <div>
+        <h2 id="updates-heading" class="text-2xl text-olive md:text-3xl">Get opening updates</h2>
+        <p class="mt-4 text-ink-muted">One email a month at most, with progress photos, event invitations and the opening date.</p>
+      </div>
+      <UpdatesForm />
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,8 @@
+[
+  { "id": "medical-suite", "name": "Medical clinic suite", "sqft": 2475, "suits": "A family practice or walk-in clinic, with six exam offices, a conference room and reception already planned.", "status": "in-discussion", "order": 1 },
+  { "id": "physio-suite", "name": "Physiotherapy and rehab suite", "sqft": 2000, "suits": "Physiotherapy, chiropractic and massage, with a rehab gym and treatment rooms laid out.", "status": "leased", "order": 2 },
+  { "id": "pharmacy", "name": "Pharmacy", "sqft": 1000, "suits": "A community pharmacy with a dispensary and private consultation room, next door to the clinic.", "status": "available", "order": 3 },
+  { "id": "laundromat", "name": "Laundromat", "sqft": 1100, "suits": "A laundromat or dry cleaner, with plumbing and venting for washers and dryers planned.", "status": "available", "order": 4 },
+  { "id": "cafeteria", "name": "Cafeteria and bakery", "sqft": 1800, "suits": "A family café or bakery with seating and a kids’ play room beside the main entrance.", "status": "in-discussion", "order": 5 },
+  { "id": "banquet", "name": "Banquet centre", "sqft": 4500, "suits": "An events and banquet operator for weddings, celebrations and community gatherings.", "status": "available", "order": 6 }
+]
