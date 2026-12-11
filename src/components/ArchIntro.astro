@@ -21,8 +21,8 @@
 
 <div class="intro" id="intro">
   <div class="door" aria-hidden="true">
-    <div class="leaf leaf-l"><div class="face"><span class="word"><span class="bibis">Bibi’s</span><span class="mall">MALL</span></span></div></div>
-    <div class="leaf leaf-r"><div class="face"><span class="word"><span class="bibis">Bibi’s</span><span class="mall">MALL</span></span></div></div>
+    <div class="leaf leaf-l"><span class="handle"></span><div class="face"><span class="word"><span class="bibis">Bibi’s</span><span class="mall">MALL</span></span></div></div>
+    <div class="leaf leaf-r"><span class="handle"></span><div class="face"><span class="word"><span class="bibis">Bibi’s</span><span class="mall">MALL</span></span></div></div>
     <svg class="trim" viewBox="0 0 400 540" preserveAspectRatio="none">
       <path d="M2 540V200A198 198 0 0 1 398 200V540" pathLength="1" vector-effect="non-scaling-stroke" />
     </svg>
@@ -97,25 +97,39 @@
     transform-origin: 100% 50%;
     animation: open-r 1s cubic-bezier(0.6, 0, 0.3, 1) 0.95s forwards;
   }
-  /* A gold inset panel line on each leaf, with a small handle at the meeting edge. */
-  .leaf::before {
-    content: '';
+  /* A gold lever handle on each leaf at the meeting edge. It turns down, then the doors open. */
+  .handle {
     position: absolute;
-    inset: 60% 16% 7%;
-    border: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+    z-index: 1;
+    top: 54%;
+    width: 22%;
+    height: 4px;
     border-radius: 2px;
+    background: linear-gradient(var(--color-gold), color-mix(in srgb, var(--color-gold) 70%, #000));
+    animation: turn-l 0.3s cubic-bezier(0.5, 0, 0.3, 1) 0.6s forwards;
   }
-  .leaf::after {
+  .handle::before {
     content: '';
     position: absolute;
-    top: 47%;
-    width: 3px;
-    height: 8%;
-    border-radius: 2px;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
     background: var(--color-gold);
+    box-shadow: inset 0 -1px 2px color-mix(in srgb, #000 35%, transparent);
+    transform: translateY(-50%);
   }
-  .leaf-l::after { right: 7%; }
-  .leaf-r::after { left: 7%; }
+  .leaf-l .handle {
+    right: 9%;
+    transform-origin: calc(100% - 5px) 50%;
+  }
+  .leaf-l .handle::before { right: -1px; }
+  .leaf-r .handle {
+    left: 9%;
+    transform-origin: 5px 50%;
+    animation-name: turn-r;
+  }
+  .leaf-r .handle::before { left: -1px; }
 
   /* The wordmark spans both leaves and splits as they open. */
   .face {
@@ -195,6 +209,12 @@
   @keyframes word-in {
     from { opacity: 0; transform: translateY(0.4rem); }
     to { opacity: 1; transform: none; }
+  }
+  @keyframes turn-l {
+    to { transform: rotate(-38deg); }
+  }
+  @keyframes turn-r {
+    to { transform: rotate(38deg); }
   }
   @keyframes open-l {
     to { transform: rotateY(100deg); }
