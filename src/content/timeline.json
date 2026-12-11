@@ -1,6 +1,7 @@
 [
-  { "id": "design", "title": "Concept and design", "when": "2026", "detail": "Floor plans, storefronts and the Bibi's brand were developed for the building at 1644 Bank Street.", "state": "done", "order": 1 },
-  { "id": "construction", "title": "Renovation and fit-out", "when": "Now", "detail": "The building is being renovated, with renewed parking and new storefronts facing Bank Street.", "state": "current", "order": 2 },
-  { "id": "leasing", "title": "Leasing the remaining units", "when": "Now", "detail": "Small retail and service units from 100 to 250 sq ft are open for enquiries.", "state": "current", "order": 3 },
-  { "id": "soft-opening", "title": "Soft opening", "when": "Spring 2027", "detail": "The first shops and services open their doors.", "state": "upcoming", "order": 4 }
+  { "id": "design", "title": "Concept and design", "when": "Fall 2026", "detail": "Floor plans, storefronts and the Bibi's brand were developed for the building at 1644 Bank Street.", "state": "done", "order": 1 },
+  { "id": "construction", "title": "Renovation and fit-out", "when": "Now to April 2027", "detail": "The building is being renovated, with renewed parking and new storefronts facing Bank Street. Tenant fit-out starts in March 2027.", "state": "current", "order": 2 },
+  { "id": "leasing", "title": "Leasing the remaining units", "when": "Now", "detail": "Small units from 100 to 250 sq ft and larger suites are open for enquiries. The founding tenant offer runs to March 31, 2027.", "state": "current", "order": 3 },
+  { "id": "soft-opening", "title": "Soft opening", "when": "May 15, 2027", "detail": "The first shops and services open their doors.", "state": "upcoming", "order": 4 },
+  { "id": "grand-opening", "title": "Grand opening", "when": "August 21, 2027", "detail": "Every shop open, with a day-long celebration for the neighbourhood.", "state": "upcoming", "order": 5 }
 ]

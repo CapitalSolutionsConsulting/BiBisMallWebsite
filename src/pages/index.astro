@@ -5,7 +5,9 @@ import ArchIntro from '../components/ArchIntro.astro';
 import HeroScene from '../components/HeroScene.astro';
 import Photo from '../components/Photo.astro';
 import { Picture } from 'astro:assets';
-import { SITE, fullAddress } from '../lib/site';
+import UpdatesForm from '../components/UpdatesForm.astro';
+import { SITE, LEASING, fullAddress } from '../lib/site';
+import { isoDate, longDate } from '../lib/dates';
 import sitePlan from '../assets/renderings/site-plan.jpg';
 
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
@@ -15,6 +17,8 @@ const units = await getCollection('units');
 const sizes = units.map((u) => u.data.sqft);
 const minSize = Math.min(...sizes);
 const maxSize = Math.max(...sizes);
+const openUnits = units.filter((u) => u.data.status === 'available' || u.data.status === 'enquire').length;
+const upcoming = (await getCollection('events')).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf()).slice(0, 3);
 ---
 
 <Base headerTone="olive">
@@ -69,6 +73,7 @@ const maxSize = Math.max(...sizes);
               <Photo src={s.data.image!} alt={s.data.imageAlt ?? ''} sizes="(min-width: 1216px) 40rem, (min-width: 768px) 55vw, 95vw" class="w-full" />
               <div class="max-w-md">
                 <h3 class="text-xl text-olive md:text-2xl">{s.data.name}</h3>
+                {s.data.status === 'confirmed' && <p class="mt-1 text-sm font-semibold text-gold-text">Confirmed</p>}
                 <p class="mt-3">{s.data.summary}</p>
                 {s.data.includes.length > 0 && (
                   <ul class="mt-5 flex flex-wrap gap-2 text-xs font-medium">
@@ -109,11 +114,43 @@ const maxSize = Math.max(...sizes);
       <div class="max-w-2xl">
         <h2 class="text-2xl md:text-3xl">Bring your business to Bank Street</h2>
         <p class="mt-4 text-ivory/85">
-          {units.length} small units from {minSize} to {maxSize} sq ft, next to a supermarket, a clinic and a cafeteria that
-          bring people in every day. Renewed parking and access from both Bank Street and Heron Road.
+          {openUnits} of {units.length} small units from {minSize} to {maxSize} sq ft are still available, plus larger suites
+          for medical, food and service businesses. Your neighbours: a supermarket and a medical clinic that bring people in
+          every day.
         </p>
+        <p class="mt-4 border-l-2 border-gold pl-4 text-ivory">{LEASING.offer.summary}</p>
       </div>
       <a href="/lease-a-space/" class="btn btn-gold self-start md:self-end">See units and enquire</a>
+    </div>
+  </section>
+
+  <!-- Coming up + opening updates -->
+  <section class="section">
+    <div class="wrap grid gap-14 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <h2 class="text-2xl text-olive md:text-3xl">Coming up</h2>
+        <ol class="mt-8 divide-y divide-stone border-y border-stone">
+          {
+            upcoming.map((e) => (
+              <li class="py-5">
+                <p class="text-sm font-semibold text-gold-text">
+                  <time datetime={isoDate(e.data.date)}>{longDate(e.data.date)}</time>
+                </p>
+                <h3 class="mt-1 text-lg text-olive">
+                  <a class="no-underline hover:underline" href={`/news-events/#${e.id}`}>{e.data.title}</a>
+                </h3>
+                <p class="mt-1 text-sm text-ink-muted">{e.data.time}, {e.data.place}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="mt-6"><a class="link" href="/news-events/">All news and events</a></p>
+      </div>
+      <div>
+        <h2 class="text-2xl text-olive md:text-3xl">Get opening updates</h2>
+        <p class="mt-4 mb-8 text-ink-muted">Be first to hear about tours, events and the opening date. One email a month at most.</p>
+        <UpdatesForm />
+      </div>
     </div>
   </section>
 

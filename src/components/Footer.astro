@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { NAV, SITE, fullAddress } from '../lib/site';
+import { NAV, LEASE_LINK, LEASING, SITE, fullAddress, tel } from '../lib/site';
 const year = new Date().getFullYear();
 ---
 
@@ -14,10 +14,18 @@ const year = new Date().getFullYear();
         <a class="underline decoration-gold underline-offset-4 hover:text-gold" href={SITE.mapsUrl} rel="noopener" target="_blank">Get directions</a>
       </address>
       <p class="text-ivory/80">Soft opening {SITE.opening}.</p>
+      <p class="text-ivory/80">
+        <a class="no-underline hover:text-gold" href={tel(SITE.phone)}>{SITE.phone}</a><br />
+        <a class="no-underline hover:text-gold" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </p>
+      <p class="text-ivory/80">
+        Leasing: {LEASING.contact.name},{' '}
+        <a class="no-underline hover:text-gold" href={tel(LEASING.contact.phone)}>{LEASING.contact.phone}</a>
+      </p>
     </div>
     <nav aria-label="Footer">
       <ul class="grid gap-2">
-        {NAV.map((item) => <li><a class="no-underline hover:text-gold" href={item.href}>{item.label}</a></li>)}
+        {[LEASE_LINK, ...NAV].map((item) => <li><a class="no-underline hover:text-gold" href={item.href}>{item.label}</a></li>)}
         <li><a class="no-underline hover:text-gold" href="/privacy/">Privacy</a></li>
       </ul>
     </nav>

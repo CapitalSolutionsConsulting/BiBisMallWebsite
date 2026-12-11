@@ -4,146 +4,146 @@
     "unit": "S01",
     "sqft": 150,
     "area": "east",
-    "status": "enquire"
+    "status": "reserved"
   },
   {
     "id": "s02",
     "unit": "S02",
     "sqft": 120,
     "area": "east",
-    "status": "enquire"
+    "status": "leased"
   },
   {
     "id": "s03",
     "unit": "S03",
     "sqft": 130,
     "area": "east",
-    "status": "enquire"
+    "status": "available"
   },
   {
     "id": "s04",
     "unit": "S04",
     "sqft": 150,
     "area": "east",
-    "status": "enquire"
+    "status": "available"
   },
   {
     "id": "s05",
     "unit": "S05",
     "sqft": 120,
     "area": "east",
-    "status": "enquire"
+    "status": "available"
   },
   {
     "id": "s06",
     "unit": "S06",
     "sqft": 200,
     "area": "east",
-    "status": "enquire"
+    "status": "leased"
   },
   {
     "id": "s07",
     "unit": "S07",
     "sqft": 130,
     "area": "east",
-    "status": "enquire"
+    "status": "available"
   },
   {
     "id": "s08",
     "unit": "S08",
     "sqft": 120,
     "area": "central",
-    "status": "enquire"
+    "status": "available"
   },
   {
     "id": "s09",
     "unit": "S09",
     "sqft": 170,
     "area": "central",
-    "status": "enquire"
+    "status": "available"
   },
   {
     "id": "s10",
     "unit": "S10",
     "sqft": 200,
     "area": "central",
-    "status": "enquire"
+    "status": "leased"
   },
   {
     "id": "s11",
     "unit": "S11",
     "sqft": 150,
     "area": "central",
-    "status": "enquire"
+    "status": "reserved"
   },
   {
     "id": "s12",
     "unit": "S12",
     "sqft": 130,
     "area": "central",
-    "status": "enquire"
+    "status": "available"
   },
   {
     "id": "s13",
     "unit": "S13",
     "sqft": 150,
     "area": "central",
-    "status": "enquire"
+    "status": "available"
   },
   {
     "id": "s14",
     "unit": "S14",
     "sqft": 200,
     "area": "central",
-    "status": "enquire"
+    "status": "leased"
   },
   {
     "id": "s15",
     "unit": "S15",
     "sqft": 120,
     "area": "cross",
-    "status": "enquire"
+    "status": "available"
   },
   {
     "id": "s16",
     "unit": "S16",
     "sqft": 130,
     "area": "cross",
-    "status": "enquire"
+    "status": "available"
   },
   {
     "id": "s17",
     "unit": "S17",
     "sqft": 250,
     "area": "cross",
-    "status": "enquire"
+    "status": "leased"
   },
   {
     "id": "s18",
     "unit": "S18",
     "sqft": 200,
     "area": "cross",
-    "status": "enquire"
+    "status": "reserved"
   },
   {
     "id": "s19",
     "unit": "S19",
     "sqft": 170,
     "area": "cross",
-    "status": "enquire"
+    "status": "available"
   },
   {
     "id": "s20",
     "unit": "S20",
     "sqft": 100,
     "area": "cross",
-    "status": "enquire"
+    "status": "available"
   },
   {
     "id": "s21",
     "unit": "S21",
     "sqft": 100,
     "area": "cross",
-    "status": "enquire"
+    "status": "available"
   }
 ]

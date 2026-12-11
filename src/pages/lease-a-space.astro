@@ -6,9 +6,39 @@ import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import LeasingForm from '../components/LeasingForm.astro';
 import { breadcrumbLd } from '../lib/schema';
+import { LEASING, tel } from '../lib/site';
 import plan from '../assets/renderings/plan-small-units.jpg';
 
 const units = (await getCollection('units')).map((u) => u.data);
+const spaces = (await getCollection('spaces')).sort((a, b) => a.data.order - b.data.order);
+const openUnits = units.filter((u) => u.status === 'available' || u.status === 'enquire').length;
+const spaceStatus = { available: 'Available', 'in-discussion': 'In discussion', leased: 'Leased' } as const;
+const faqs = [
+  {
+    q: 'When can I move in?',
+    a: `Tenant fit-out starts in March 2027, so you can build out your space and stock up before the soft opening on May 15, 2027.`,
+  },
+  {
+    q: 'Will there be enough customers?',
+    a: 'The supermarket and medical clinic are confirmed and bring people in several times a week. The centre sits on Bank Street, one of Ottawa’s main routes, with its own parking and a second entrance from Heron Road.',
+  },
+  {
+    q: 'What does the rent include?',
+    a: `For small units: ${LEASING.included.join(', ').toLowerCase()}. Larger suites pay a share of operating costs on top of net rent.`,
+  },
+  {
+    q: 'Can I fit out the space to suit my business?',
+    a: 'Yes. Units are delivered with lighting, power and a finished floor, and we help with signage and any plumbing your business needs.',
+  },
+  {
+    q: 'What if the opening date moves?',
+    a: 'Your rent starts on the day your unit opens to the public, not on a fixed calendar date, so a delay in construction never costs you rent.',
+  },
+  {
+    q: 'Can I see the space before I sign?',
+    a: 'Yes. Book a site visit with our leasing manager, or come to the leasing open house on January 21, 2027.',
+  },
+];
 const areaLabel = { east: 'Units S01 to S07, east of the main hallway', central: 'Units S08 to S14, west of the main hallway', cross: 'Units S15 to S21, around the cross hallway' } as const;
 const statusLabel = { available: 'Available', reserved: 'Reserved', leased: 'Leased', enquire: 'Ask us' } as const;
 const groups = (['east', 'central', 'cross'] as const).map((area) => ({
@@ -27,7 +57,11 @@ const site = Astro.site ?? new URL(Astro.url.origin);
     title="Lease a space at Bibi’s Mall"
     lede="Interested in bringing your business to Bank Street? Tell us a little about your plans and our leasing team will be in touch."
   >
-    <a href="#enquire" class="btn btn-primary mt-8">Make a leasing enquiry</a>
+    <p class="mt-6 max-w-prose border-l-2 border-gold pl-4 text-ink">{LEASING.offer.summary}</p>
+    <div class="mt-8 flex flex-wrap gap-4">
+      <a href="#enquire" class="btn btn-primary">Make a leasing enquiry</a>
+      <a href={tel(LEASING.contact.phone)} class="btn btn-outline text-olive">Call {LEASING.contact.phone}</a>
+    </div>
   </PageIntro>
 
   <section class="section">
@@ -47,10 +81,94 @@ const site = Astro.site ?? new URL(Astro.url.origin);
     </div>
   </section>
 
+
+  <section class="section border-t border-stone" aria-labelledby="glance-heading">
+    <div class="wrap">
+      <h2 id="glance-heading" class="text-2xl text-olive md:text-3xl">Leasing at a glance</h2>
+      <dl class="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <dt class="text-sm font-semibold text-gold-text">Small units</dt>
+          <dd class="mt-1 font-display text-2xl text-olive">{LEASING.smallUnitRent}</dd>
+          <dd class="mt-1 text-sm text-ink-muted">{LEASING.smallUnitRentNote}</dd>
+        </div>
+        <div>
+          <dt class="text-sm font-semibold text-gold-text">Larger suites</dt>
+          <dd class="mt-1 font-display text-2xl text-olive">{LEASING.largeSpaceRent}</dd>
+          <dd class="mt-1 text-sm text-ink-muted">{LEASING.largeSpaceRentNote}</dd>
+        </div>
+        <div>
+          <dt class="text-sm font-semibold text-gold-text">Move-in</dt>
+          <dd class="mt-1">{LEASING.possession}</dd>
+        </div>
+        <div>
+          <dt class="text-sm font-semibold text-gold-text">Included with small units</dt>
+          <dd class="mt-1">
+            <ul class="list-disc space-y-1 pl-5 marker:text-gold">
+              {LEASING.included.map((x) => <li>{x}</li>)}
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm font-semibold text-gold-text">Lease term</dt>
+          <dd class="mt-1">{LEASING.term}</dd>
+        </div>
+        <div>
+          <dt class="text-sm font-semibold text-gold-text">Deposit</dt>
+          <dd class="mt-1">{LEASING.deposit}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section border-t border-stone" aria-labelledby="suites-heading">
+    <div class="wrap">
+      <div class="max-w-2xl">
+        <h2 id="suites-heading" class="text-2xl text-olive md:text-3xl">Larger suites</h2>
+        <p class="mt-4 text-ink-muted">
+          These suites have layouts already planned for a specific use, which saves you design time. Sizes are approximate.
+        </p>
+      </div>
+      <table class="mt-10 w-full border-collapse text-left">
+        <caption class="sr-only">Larger suites with size, suggested use and status</caption>
+        <thead>
+          <tr class="border-b border-stone text-xs text-ink-muted">
+            <th scope="col" class="py-2 pr-6 font-medium">Suite</th>
+            <th scope="col" class="hidden py-2 pr-6 font-medium md:table-cell">Planned for</th>
+            <th scope="col" class="hidden py-2 pr-6 font-medium sm:table-cell">Size</th>
+            <th scope="col" class="py-2 pr-4 font-medium sm:pr-6">Status</th>
+            <th scope="col" class="py-2"><span class="sr-only">Enquire</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {spaces.map((sp) => (
+            <tr class="border-b border-stone/70 align-top">
+              <th scope="row" class="py-4 pr-4 sm:pr-6">
+                <span class="font-semibold text-olive">{sp.data.name}</span>
+                <span class="mt-1 block text-sm font-normal tabular-nums sm:hidden">{sp.data.sqft.toLocaleString('en-CA')} sq ft</span>
+                <span class="mt-1 block text-sm font-normal text-ink-muted md:hidden">{sp.data.suits}</span>
+              </th>
+              <td class="hidden max-w-md py-4 pr-6 text-sm text-ink-muted md:table-cell">{sp.data.suits}</td>
+              <td class="hidden py-4 pr-6 tabular-nums whitespace-nowrap sm:table-cell">{sp.data.sqft.toLocaleString('en-CA')} sq ft</td>
+              <td class="py-4 pr-4 whitespace-nowrap sm:pr-6">{spaceStatus[sp.data.status]}</td>
+              <td class="py-4 text-right">
+                {sp.data.status !== 'leased' && (
+                  <a class="link whitespace-nowrap" href={`?space=${encodeURIComponent(sp.data.name)}#enquire`}>
+                    Enquire<span class="sr-only"> about the {sp.data.name.toLowerCase()}</span>
+                  </a>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="section border-t border-stone bg-stone-soft" aria-labelledby="units-heading">
     <div class="wrap grid items-start gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
       <div>
         <h2 id="units-heading" class="text-2xl text-olive md:text-3xl">Small units</h2>
+        <p class="mt-4 font-display text-xl text-olive">{openUnits} of {units.length} small units still available</p>
         <p class="mt-4 max-w-prose text-ink-muted">
           Sizes come from the current floor plan and may change slightly at fit-out. Ask us about a unit and we’ll confirm
           availability and terms.
@@ -86,7 +204,6 @@ const site = Astro.site ?? new URL(Astro.url.origin);
             </table>
           ))
         }
-        <p class="mt-8 text-sm text-ink-muted">Need a larger space? Larger units for anchor and medical tenants may also be possible. Tell us what you need.</p>
       </div>
       <figure class="lg:sticky lg:top-6">
         <Picture
@@ -102,11 +219,41 @@ const site = Astro.site ?? new URL(Astro.url.origin);
     </div>
   </section>
 
+
+  <section class="section border-t border-stone" aria-labelledby="faq-heading">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <div>
+        <h2 id="faq-heading" class="text-2xl text-olive md:text-3xl">Questions tenants ask</h2>
+        <div class="mt-8 border-l-2 border-gold pl-5">
+          <p class="font-display text-xl text-olive">{LEASING.contact.name}</p>
+          <p class="text-sm text-ink-muted">{LEASING.contact.role}</p>
+          <p class="mt-3"><a class="link" href={tel(LEASING.contact.phone)}>{LEASING.contact.phone}</a></p>
+          <p><a class="link" href={`mailto:${LEASING.contact.email}`}>{LEASING.contact.email}</a></p>
+          <p class="mt-3 text-sm text-ink-muted">Call or email to book a site visit, weekdays 9 am to 5 pm.</p>
+        </div>
+      </div>
+      <div class="divide-y divide-stone border-y border-stone">
+        {faqs.map((f) => (
+          <details class="group py-5">
+            <summary class="flex cursor-pointer list-none items-start justify-between gap-6 font-semibold text-olive [&::-webkit-details-marker]:hidden">
+              {f.q}
+              <span class="mt-1 text-gold-text transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+            </summary>
+            <p class="mt-3 max-w-prose text-ink-muted">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <section id="enquire" class="section scroll-mt-4" aria-labelledby="enquire-heading">
     <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
       <div>
         <h2 id="enquire-heading" class="text-2xl text-olive md:text-3xl">Make a leasing enquiry</h2>
-        <p class="mt-4 text-ink-muted">We’ll reply by email, usually within two business days.</p>
+        <p class="mt-4 text-ink-muted">
+            {LEASING.contact.name} will reply by email, usually within two business days. Prefer to talk? Call{' '}
+            <a class="link" href={tel(LEASING.contact.phone)}>{LEASING.contact.phone}</a>.
+          </p>
       </div>
       <LeasingForm />
     </div>
