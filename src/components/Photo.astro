@@ -29,7 +29,7 @@ const {
 } = Astro.props;
 ---
 
-<figure class:list={['photo overflow-hidden rounded-[2px] bg-stone', className]} style={`aspect-ratio: ${ratio};`}>
+<figure class:list={['photo overflow-hidden rounded-[var(--radius-photo)] bg-stone', className]} style={`aspect-ratio: ${ratio};`}>
   <Picture
     src={src}
     alt={alt}

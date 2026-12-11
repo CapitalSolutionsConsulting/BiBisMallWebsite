@@ -1,172 +1,255 @@
 ---
 import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ArchIntro from '../components/ArchIntro.astro';
 import HeroScene from '../components/HeroScene.astro';
-import Photo from '../components/Photo.astro';
-import { Picture } from 'astro:assets';
+import WordMosaic from '../components/WordMosaic.astro';
+import FeatureCarousel from '../components/FeatureCarousel.astro';
+import ScatterScene from '../components/ScatterScene.astro';
+import LeasingSteps from '../components/LeasingSteps.astro';
 import UpdatesForm from '../components/UpdatesForm.astro';
 import { SITE, LEASING, fullAddress } from '../lib/site';
 import { isoDate, longDate } from '../lib/dates';
 import sitePlan from '../assets/renderings/site-plan.jpg';
+import seating from '../assets/renderings/cafeteria-seating.jpg';
+import clinicLobby from '../assets/renderings/clinic-lobby.jpg';
+import physioBays from '../assets/renderings/physio-bays.jpg';
+import supermarket from '../assets/renderings/supermarket.jpg';
+import storefront from '../assets/renderings/storefront-hero.jpg';
+import planSmall from '../assets/renderings/plan-small-units.jpg';
+import marketArch from '../assets/tiles/market-arch.jpg';
+import physioDesk from '../assets/tiles/physio-desk.jpg';
+import cafePastry from '../assets/tiles/cafe-pastry.jpg';
+import lounge from '../assets/tiles/lounge.jpg';
 
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
-const featured = services.filter((s) => s.data.image);
-const others = services.filter((s) => !s.data.image);
+const slides = services
+  .filter((s) => s.data.image)
+  .map((s) => ({ id: s.id, ...s.data, image: s.data.image!, imageAlt: s.data.imageAlt ?? '' }));
 const units = await getCollection('units');
 const sizes = units.map((u) => u.data.sqft);
 const minSize = Math.min(...sizes);
 const maxSize = Math.max(...sizes);
 const openUnits = units.filter((u) => u.data.status === 'available' || u.data.status === 'enquire').length;
 const upcoming = (await getCollection('events')).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf()).slice(0, 3);
+const marquee = [...new Set(services.flatMap((s) => (s.data.includes.length ? s.data.includes : [s.data.name])))];
+const statementImgs = [
+  { img: marketArch, alt: '' },
+  { img: physioDesk, alt: '' },
+  { img: cafePastry, alt: '' },
+  { img: lounge, alt: '' },
+];
 ---
 
-<Base headerTone="olive">
+<Base overlayHeader>
   <ArchIntro />
 
   <!-- Hero: the proposed building, alive with passers-by. The arch doorway intro opens onto it. -->
-  <section class="relative isolate overflow-hidden bg-olive text-ivory md:h-[clamp(38rem,calc(100svh-4.75rem),56rem)]">
-    <HeroScene
-      alt="Concept rendering of the renovated Bibi's Mall frontage on a sunny day: an arched cream-stone Bibi's Market entrance with gold lettering, a row of glass storefronts and a parking lot, with people walking by."
-      class="relative h-[50svh] min-h-72 [--zoom:1.45] md:absolute md:inset-0 md:h-auto md:[--zoom:1]"
-    />
-    <div class="pointer-events-none absolute inset-x-0 top-[calc(max(50svh,18rem)-7rem)] h-28 bg-gradient-to-b from-transparent to-olive md:hidden" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[58%] bg-gradient-to-t from-olive from-35% via-olive/80 to-transparent md:block" aria-hidden="true"></div>
-    <div class="wrap relative pb-14 md:absolute md:inset-x-0 md:bottom-0 md:pb-16 lg:pb-20">
-      <h1 class="font-display text-[clamp(2.75rem,10vw,3.75rem)] leading-[0.98] font-medium tracking-tight md:text-[clamp(3rem,5.4vw,4.75rem)]">
-        {SITE.tagline.map((word) => <span class="block md:inline md:not-last:mr-[0.25em]">{word}</span>)}
+  <section class="hero on-dark relative isolate overflow-hidden bg-olive text-ivory md:h-[max(40rem,100svh)] md:max-h-[64rem]">
+    <div class="hero-media relative h-[58svh] min-h-80 md:absolute md:inset-0 md:h-auto">
+      <HeroScene
+        alt="Concept rendering of the renovated Bibi's Mall frontage on a sunny day: an arched cream-stone Bibi's Market entrance with gold lettering, a row of glass storefronts and a parking lot, with people walking by."
+        class="absolute inset-0 [--zoom:1.45] md:[--zoom:1]"
+      />
+    </div>
+    <div class="pointer-events-none absolute inset-x-0 top-[calc(max(58svh,20rem)-8rem)] h-32 bg-gradient-to-b from-transparent to-olive md:hidden" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(to_top,var(--color-olive)_0%,color-mix(in_srgb,var(--color-olive)_75%,transparent)_26%,transparent_55%)] md:block" aria-hidden="true"></div>
+    <div class="hero-copy wrap relative pb-14 md:absolute md:inset-x-0 md:bottom-0 md:max-w-[82rem] md:pb-14 lg:pb-16">
+      <h1 class="display text-[clamp(3rem,11vw,4rem)] leading-[0.95] md:text-[clamp(3.5rem,5.7vw,6.75rem)]">
+        {SITE.tagline.map((word, i) => (
+          <>
+            <span class:list={['line block md:inline-block', i === 1 && 'italic text-gold']} style={`--d:${i}`}>{word}</span>{' '}
+          </>
+        ))}
         <span class="sr-only">{SITE.name}, {fullAddress}</span>
       </h1>
-      <div class="mt-6 flex flex-col gap-8 md:mt-8 md:flex-row md:items-end md:justify-between md:gap-12">
+      <div class="line mt-7 flex flex-col gap-7 md:mt-9 md:flex-row md:items-end md:justify-between md:gap-12" style="--d:3">
         <p class="max-w-xl text-lg text-ivory/90">
-          Bibi’s Mall is under construction at 1644 Bank Street, Ottawa. A supermarket, a clinic, a cafeteria and everyday
-          services under one roof, with a soft opening planned for {SITE.opening}.
+          A supermarket, a medical clinic, a cafeteria and everyday services under one roof at 1644 Bank Street, Ottawa.
+          Soft opening {SITE.opening}.
         </p>
-        <div class="flex shrink-0 flex-wrap gap-4">
-          <a href="/shops-services/" class="btn btn-gold">See what’s coming</a>
+        <div class="flex shrink-0 flex-wrap gap-3">
+          <a href="#coming" class="btn btn-gold">See what’s coming <span class="arrow" aria-hidden="true">→</span></a>
           <a href="/lease-a-space/" class="btn btn-outline text-ivory">Lease a space</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- What's coming -->
+  <!-- Statement, with a small picture that slowly changes -->
   <section class="section">
-    <div class="wrap">
-      <div class="max-w-2xl">
-        <h2 class="text-2xl text-olive md:text-3xl">What’s coming to Bibi’s Mall</h2>
-        <p class="mt-4 text-ink-muted">
-          Here are the shops and services planned for the centre. We’ll share business names and opening details as they’re
-          confirmed.
-        </p>
-      </div>
-
-      <div class="mt-14 grid gap-16 md:mt-20">
+    <div class="wrap grid items-center gap-10 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-20">
+      <div class="statement-imgs relative aspect-[4/3] overflow-hidden rounded-[var(--radius-photo)] bg-stone" aria-hidden="true">
         {
-          featured.map((s, i) => (
-            <article
-              class:list={[
-                'grid items-center gap-8 md:gap-14',
-                i % 2 === 1 ? 'md:grid-cols-[5fr_7fr] md:[&>figure]:order-2' : 'md:grid-cols-[7fr_5fr]',
-              ]}
-            >
-              <Photo src={s.data.image!} alt={s.data.imageAlt ?? ''} sizes="(min-width: 1216px) 40rem, (min-width: 768px) 55vw, 95vw" class="w-full" />
-              <div class="max-w-md">
-                <h3 class="text-xl text-olive md:text-2xl">{s.data.name}</h3>
-                {s.data.status === 'confirmed' && <p class="mt-1 text-sm font-semibold text-gold-text">Confirmed</p>}
-                <p class="mt-3">{s.data.summary}</p>
-                {s.data.includes.length > 0 && (
-                  <ul class="mt-5 flex flex-wrap gap-2 text-xs font-medium">
-                    {s.data.includes.map((x) => (
-                      <li class="rounded-[2px] border border-stone px-3 py-1.5">{x}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </article>
+          statementImgs.map((s, i) => (
+            <div class="still absolute inset-0" style={`--n:${i}`}>
+              <Picture src={s.img} alt="" widths={[360, 720]} sizes="(min-width: 768px) 22rem, 90vw" formats={['avif', 'webp']} class="h-full w-full object-cover" />
+            </div>
           ))
         }
       </div>
+      <p class="font-display text-[clamp(1.75rem,3.3vw,3rem)] leading-[1.15] tracking-[-0.015em] text-olive">
+        We’re renewing the plaza at 1644 Bank Street into a neighbourhood centre: groceries, health care and a place to sit
+        down with family, <span class="text-gold-text italic">all in one stop.</span>
+      </p>
+    </div>
 
-      <div class="mt-20 border-t border-stone pt-12">
-        <h3 class="text-xl text-olive">Also planned</h3>
-        <dl class="mt-6 grid gap-x-12 gap-y-6 sm:grid-cols-2">
-          {
-            others.map((s) => (
-              <div>
-                <dt class="font-semibold text-olive">
-                  {s.data.name}
-                  {s.data.status === 'proposed' && <span class="ml-2 text-xs font-medium text-gold-text">Proposed</span>}
-                </dt>
-                <dd class="mt-1 text-ink-muted">{s.data.summary}</dd>
-              </div>
-            ))
-          }
-        </dl>
-        <p class="mt-10"><a class="link" href="/shops-services/">All shops and services</a></p>
+    <!-- What the centre will offer, as a slow ticker with corner marks -->
+    <div class="wrap mt-16 md:mt-24">
+      <div class="ticker relative py-5">
+        <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+        <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+        <div class="overflow-hidden">
+          <ul class="track" aria-label="Planned at Bibi’s Mall">
+            {marquee.map((m) => <li>{m}</li>)}
+            {marquee.map((m) => <li aria-hidden="true">{m}</li>)}
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Leasing band -->
-  <section class="bg-walnut text-ivory">
-    <div class="wrap section grid gap-10 md:grid-cols-[1fr_auto] md:items-end">
-      <div class="max-w-2xl">
-        <h2 class="text-2xl md:text-3xl">Bring your business to Bank Street</h2>
-        <p class="mt-4 text-ivory/85">
-          {openUnits} of {units.length} small units from {minSize} to {maxSize} sq ft are still available, plus larger suites
-          for medical, food and service businesses. Your neighbours: a supermarket and a medical clinic that bring people in
-          every day.
-        </p>
-        <p class="mt-4 border-l-2 border-gold pl-4 text-ivory">{LEASING.offer.summary}</p>
+  <!-- Words and pictures -->
+  <section class="pb-20 md:pb-28">
+    <div class="mx-auto max-w-[96rem] px-3 md:px-6">
+      <WordMosaic />
+    </div>
+    <div class="wrap mt-16 grid gap-6 border-t border-gold/70 pt-10 text-center md:mt-24">
+      <p class="mx-auto max-w-xl text-ink-muted">
+        Here are the shops and services planned for the centre. We’ll share business names and opening details as they’re confirmed.
+      </p>
+      <p><a href="#updates" class="btn btn-primary">Get opening updates <span class="arrow" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <!-- Featured, timed carousel -->
+  <section id="coming" aria-label="What’s coming">
+    <FeatureCarousel slides={slides} label="Featured shops and services" />
+  </section>
+
+  <!-- Under one roof: pinned scroll scene -->
+  <ScatterScene
+    title="Everything the neighbourhood needs, under one roof"
+    lede="Do the week’s shopping, see a physiotherapist and stop for coffee and cake, without moving the car."
+    shots={[
+      { img: supermarket, alt: 'Concept rendering of the Bibi’s supermarket storefront with produce in the windows.' },
+      { img: clinicLobby, alt: 'Concept rendering of a clinic waiting area with green velvet chairs.' },
+      { img: physioBays, alt: 'Concept rendering of a rehab gym with parallel bars and curtained treatment bays.' },
+      { img: seating, alt: 'Concept rendering of cafeteria seating with green leather chairs and marble tables.' },
+    ]}
+  />
+
+  <!-- All services: sticky headline and a grid -->
+  <section class="section hairline">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+      <div class="lg:sticky lg:top-28 lg:self-start">
+        <span class="eyebrow">Shops and services</span>
+        <h2 class="display display-lg mt-4 text-olive">Everyday needs, close to home</h2>
+        <p class="mt-6 max-w-md text-ink-muted">From the butcher counter to the barber’s chair. Some services are confirmed, others are still being planned.</p>
+        <a class="btn btn-outline mt-8 text-olive" href="/shops-services/">All shops and services <span class="arrow" aria-hidden="true">→</span></a>
       </div>
-      <a href="/lease-a-space/" class="btn btn-gold self-start md:self-end">See units and enquire</a>
+      <ul class="grid gap-x-10 sm:grid-cols-2">
+        {
+          services.map((s) => (
+            <li class="reveal border-t border-stone py-8">
+              <h3 class="font-display text-2xl text-olive">{s.data.name}</h3>
+              <p class="mt-1 text-xs font-semibold tracking-[0.12em] text-gold-text uppercase">
+                {s.data.status === 'confirmed' ? 'Confirmed' : s.data.status === 'proposed' ? 'Proposed' : 'Planned'}
+              </p>
+              <p class="mt-3 text-ink-muted">{s.data.summary}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Leasing: sticky stepper -->
+  <section class="section bg-stone-soft">
+    <div class="wrap">
+      <div class="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+        <div>
+          <span class="eyebrow">Lease a space</span>
+          <h2 class="display display-lg mt-4 max-w-3xl text-olive">Bring your business to Bank Street</h2>
+        </div>
+        <a href="/lease-a-space/" class="btn btn-primary self-start md:self-end">See units and enquire <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="mt-14 md:mt-6">
+        <LeasingSteps
+          steps={[
+            {
+              title: 'Neighbours that bring people in',
+              body: 'A supermarket and a medical clinic give people reasons to visit several times a week, and they walk past your door to get there.',
+              img: storefront,
+              position: '24% 50%',
+              alt: 'Concept rendering of the renovated frontage with the arched Bibi’s Market entrance and a row of glass storefronts.',
+            },
+            {
+              title: `${openUnits} of ${units.length} small units open`,
+              body: `Units from ${minSize} to ${maxSize} sq ft suit a boutique, a service counter or a practitioner’s office, plus larger suites for medical, food and service businesses.`,
+              img: planSmall,
+              alt: 'Floor plan of the small units along the main and cross hallways, with unit numbers and sizes.',
+              fit: 'contain',
+            },
+            {
+              title: 'A founding tenant offer',
+              body: LEASING.offer.summary,
+              img: marketArch,
+              alt: 'Concept rendering of the arched Bibi’s Market entrance with planters either side of the doors.',
+            },
+          ]}
+        />
+      </div>
     </div>
   </section>
 
   <!-- Coming up + opening updates -->
   <section class="section">
-    <div class="wrap grid gap-14 lg:grid-cols-2 lg:gap-20">
+    <div class="wrap grid gap-16 lg:grid-cols-2 lg:gap-24">
       <div>
-        <h2 class="text-2xl text-olive md:text-3xl">Coming up</h2>
-        <ol class="mt-8 divide-y divide-stone border-y border-stone">
+        <span class="eyebrow">News and events</span>
+        <h2 class="display display-md mt-4 text-olive">Coming up</h2>
+        <ol class="mt-10 border-t border-gold/70">
           {
             upcoming.map((e) => (
-              <li class="py-5">
+              <li class="group border-b border-stone py-6">
                 <p class="text-sm font-semibold text-gold-text">
                   <time datetime={isoDate(e.data.date)}>{longDate(e.data.date)}</time>
                 </p>
-                <h3 class="mt-1 text-lg text-olive">
-                  <a class="no-underline hover:underline" href={`/news-events/#${e.id}`}>{e.data.title}</a>
+                <h3 class="mt-1 font-display text-2xl text-olive">
+                  <a class="no-underline group-hover:underline" href={`/news-events/#${e.id}`}>{e.data.title}</a>
                 </h3>
                 <p class="mt-1 text-sm text-ink-muted">{e.data.time}, {e.data.place}</p>
               </li>
             ))
           }
         </ol>
-        <p class="mt-6"><a class="link" href="/news-events/">All news and events</a></p>
+        <p class="mt-8"><a class="link" href="/news-events/">All news and events</a></p>
       </div>
-      <div>
-        <h2 class="text-2xl text-olive md:text-3xl">Get opening updates</h2>
-        <p class="mt-4 mb-8 text-ink-muted">Be first to hear about tours, events and the opening date. One email a month at most.</p>
+      <div id="updates" class="scroll-mt-28">
+        <span class="eyebrow">Stay in the loop</span>
+        <h2 class="display display-md mt-4 text-olive">Get opening updates</h2>
+        <p class="mt-5 mb-8 text-ink-muted">Be first to hear about tours, events and the opening date. One email a month at most.</p>
         <UpdatesForm />
       </div>
     </div>
   </section>
 
   <!-- Location -->
-  <section class="section">
+  <section class="section hairline">
     <div class="wrap grid items-center gap-12 md:grid-cols-[1fr_1.1fr] md:gap-16">
       <div class="max-w-md">
-        <h2 class="text-2xl text-olive md:text-3xl">Getting here</h2>
-        <address class="mt-5 text-lg not-italic">{fullAddress}</address>
+        <span class="eyebrow">Visit</span>
+        <h2 class="display display-md mt-4 text-olive">Getting here</h2>
+        <address class="mt-6 text-lg not-italic">{fullAddress}</address>
         <ul class="mt-6 space-y-3 text-ink-muted">
           <li>Enter from Bank Street or from Heron Road.</li>
           <li>Renewed parking lot in front of the shops.</li>
           <li>A traffic-light intersection at the entrance is being planned.</li>
         </ul>
-        <div class="mt-8 flex flex-wrap gap-4">
-          <a class="btn btn-primary" href={SITE.mapsUrl} target="_blank" rel="noopener">Get directions</a>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a class="btn btn-primary" href={SITE.mapsUrl} target="_blank" rel="noopener">Get directions <span class="arrow" aria-hidden="true">→</span></a>
           <a class="btn btn-outline text-olive" href="/contact/">Contact us</a>
         </div>
       </div>
@@ -177,10 +260,115 @@ const upcoming = (await getCollection('events')).sort((a, b) => a.data.date.valu
           widths={[480, 720, 960]}
           sizes="(min-width: 768px) 45vw, 90vw"
           formats={['avif', 'webp']}
-          class="mx-auto max-h-[38rem] w-auto rounded-[2px] border border-stone"
+          class="mx-auto max-h-[38rem] w-auto rounded-[var(--radius-photo)] border border-stone"
         />
         <figcaption class="mt-3 text-xs text-ink-muted">Concept site plan. Access and entrance details may change.</figcaption>
       </figure>
     </div>
   </section>
+
+  <!-- Full-bleed closing picture -->
+  <section class="band relative isolate h-[70svh] min-h-[26rem] overflow-hidden bg-olive">
+    <Picture
+      src={seating}
+      alt="Concept rendering of the cafeteria: green leather chairs, marble tables and warm lighting beside glass walls onto the mall corridor."
+      widths={[960, 1600, 2400, 3200]}
+      sizes="100vw"
+      formats={['avif', 'webp']}
+      class="band-img absolute inset-0 -z-10 h-full w-full object-cover"
+    />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-olive-deep/85 via-olive-deep/20 to-transparent" aria-hidden="true"></div>
+    <div class="wrap flex h-full items-end pb-12 md:pb-16">
+      <p class="display display-lg max-w-4xl text-ivory">See you in {SITE.opening}.</p>
+    </div>
+  </section>
 </Base>
+
+<style>
+  /* Hero entrance, timed to finish the doorway intro when it plays. */
+  :global(html) { --intro-delay: 0.1s; }
+  :global(html.intro-on) { --intro-delay: 2.15s; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-media {
+      animation: settle 1.8s var(--ease-out) var(--intro-delay) both;
+    }
+    .hero-copy .line {
+      animation: rise 0.9s var(--ease-out) both;
+      animation-delay: calc(var(--intro-delay) + 0.25s + var(--d) * 90ms);
+    }
+  }
+  @keyframes settle {
+    from { transform: scale(1.06); }
+    to { transform: none; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(1.25rem); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* Statement pictures cross-fade on a slow loop */
+  .still { opacity: 0; }
+  .still:first-child { opacity: 1; }
+  .still :global(picture) { display: block; height: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .still {
+      opacity: 0;
+      animation: cycle 16s ease-in-out infinite;
+      animation-delay: calc(var(--n) * 4s - 0.5s);
+    }
+  }
+  @keyframes cycle {
+    0%, 28% { opacity: 1; }
+    34%, 94% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  /* Ticker */
+  .corner {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: var(--color-gold-text);
+    border-style: solid;
+    border-width: 0;
+  }
+  .tl { left: 0; top: 0; border-top-width: 1px; border-left-width: 1px; }
+  .tr { right: 0; top: 0; border-top-width: 1px; border-right-width: 1px; }
+  .bl { left: 0; bottom: 0; border-bottom-width: 1px; border-left-width: 1px; }
+  .br { right: 0; bottom: 0; border-bottom-width: 1px; border-right-width: 1px; }
+  .track {
+    display: flex;
+    width: max-content;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: var(--color-olive);
+    white-space: nowrap;
+  }
+  .track li { display: flex; align-items: center; gap: 3.5rem; padding-right: 3.5rem; }
+  .track li::after { content: '·'; color: var(--color-gold-text); }
+  @media (prefers-reduced-motion: no-preference) {
+    .track { animation: ticker 60s linear infinite; }
+    .ticker:hover .track { animation-play-state: paused; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track { flex-wrap: wrap; width: auto; row-gap: 0.5rem; white-space: normal; }
+    .track li[aria-hidden] { display: none; }
+  }
+  @keyframes ticker {
+    to { transform: translateX(-50%); }
+  }
+
+  /* Closing picture drifts slightly with the scroll */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      :global(.band-img) {
+        animation: parallax linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+  @keyframes parallax {
+    from { transform: scale(1.15) translateY(-5%); }
+    to { transform: scale(1.15) translateY(5%); }
+  }
+</style>

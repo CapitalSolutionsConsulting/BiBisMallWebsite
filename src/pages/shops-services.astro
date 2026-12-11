@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import Photo from '../components/Photo.astro';
 import { breadcrumbLd } from '../lib/schema';
+import counter from '../assets/renderings/cafeteria-counter.jpg';
 
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 const site = Astro.site ?? new URL(Astro.url.origin);
@@ -15,7 +16,10 @@ const site = Astro.site ?? new URL(Astro.url.origin);
   jsonLd={[breadcrumbLd(site, [{ name: 'Shops and services', path: '/shops-services/' }])]}
 >
   <PageIntro
+    eyebrow="Under one roof"
     title="Shops and services"
+    image={counter}
+    imageAlt="Concept rendering of Bibi’s Cafeteria, with a pastry counter, marble tables and green leather chairs."
     lede="Here’s what is planned for Bibi’s Mall. We’ll add business names, hours and opening dates as they’re confirmed."
   />
 

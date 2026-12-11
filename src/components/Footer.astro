@@ -4,31 +4,49 @@ import { NAV, LEASE_LINK, LEASING, SITE, fullAddress, tel } from '../lib/site';
 const year = new Date().getFullYear();
 ---
 
-<footer class="bg-olive-deep text-ivory">
-  <div class="wrap grid gap-12 py-16 md:grid-cols-[auto_1fr_1fr] md:gap-16">
-    <Logo tone="reversed" class="h-36 w-auto" />
-    <div class="space-y-3">
-      <p class="font-display text-2xl leading-snug">{SITE.tagline.join(' ')}</p>
-      <address class="not-italic text-ivory/80">
-        {fullAddress}<br />
-        <a class="underline decoration-gold underline-offset-4 hover:text-gold" href={SITE.mapsUrl} rel="noopener" target="_blank">Get directions</a>
-      </address>
-      <p class="text-ivory/80">Soft opening {SITE.opening}.</p>
-      <p class="text-ivory/80">
-        <a class="no-underline hover:text-gold" href={tel(SITE.phone)}>{SITE.phone}</a><br />
-        <a class="no-underline hover:text-gold" href={`mailto:${SITE.email}`}>{SITE.email}</a>
-      </p>
-      <p class="text-ivory/80">
-        Leasing: {LEASING.contact.name},{' '}
-        <a class="no-underline hover:text-gold" href={tel(LEASING.contact.phone)}>{LEASING.contact.phone}</a>
+<footer class="on-dark bg-olive-deep text-ivory">
+  <div class="wrap pt-20 pb-14 md:pt-28">
+    <div class="grid gap-10 border-b border-ivory/15 pb-16 md:grid-cols-[1fr_auto] md:items-end">
+      <div>
+        <span class="eyebrow">Leasing now</span>
+        <a href={LEASE_LINK.href} class="group mt-4 block no-underline">
+          <span class="display display-xl block text-ivory transition-colors group-hover:text-gold">Find your space</span>
+        </a>
+      </div>
+      <p class="max-w-sm text-ivory/80">
+        {LEASING.offer.summary}
       </p>
     </div>
-    <nav aria-label="Footer">
-      <ul class="grid gap-2">
-        {[LEASE_LINK, ...NAV].map((item) => <li><a class="no-underline hover:text-gold" href={item.href}>{item.label}</a></li>)}
-        <li><a class="no-underline hover:text-gold" href="/privacy/">Privacy</a></li>
-      </ul>
-    </nav>
+
+    <div class="grid gap-12 pt-14 md:grid-cols-[auto_1fr_1fr_1fr] md:gap-16">
+      <Logo tone="reversed" class="h-32 w-auto" />
+      <div class="space-y-3 text-ivory/80">
+        <p class="font-display text-2xl leading-snug text-ivory">{SITE.tagline.join(' ')}</p>
+        <address class="not-italic">
+          {fullAddress}<br />
+          <a class="underline decoration-gold underline-offset-4 hover:text-gold" href={SITE.mapsUrl} rel="noopener" target="_blank">Get directions</a>
+        </address>
+        <p>Soft opening {SITE.opening}.</p>
+      </div>
+      <div class="space-y-3 text-ivory/80">
+        <p class="eyebrow">Contact</p>
+        <p>
+          <a class="no-underline hover:text-gold" href={tel(SITE.phone)}>{SITE.phone}</a><br />
+          <a class="no-underline hover:text-gold" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </p>
+        <p>
+          Leasing: {LEASING.contact.name}<br />
+          <a class="no-underline hover:text-gold" href={tel(LEASING.contact.phone)}>{LEASING.contact.phone}</a>
+        </p>
+      </div>
+      <nav aria-label="Footer">
+        <p class="eyebrow">Explore</p>
+        <ul class="mt-3 grid gap-2">
+          {[LEASE_LINK, ...NAV].map((item) => <li><a class="no-underline hover:text-gold" href={item.href}>{item.label}</a></li>)}
+          <li><a class="no-underline hover:text-gold" href="/privacy/">Privacy</a></li>
+        </ul>
+      </nav>
+    </div>
   </div>
   <div class="border-t border-ivory/15">
     <p class="wrap py-5 text-xs text-ivory/70">© {year} {SITE.name}. Images on this site are concept renderings unless noted.</p>

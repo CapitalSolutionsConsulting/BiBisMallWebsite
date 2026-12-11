@@ -27,12 +27,20 @@
   --text-4xl: 3.5rem;
   --text-5xl: 4.5rem;
 
-  --radius-btn: 2px;
+  --radius-btn: 9999px; /* pill buttons */
+  --radius-photo: 4px;
   --container-prose: 68ch;
+
+  /* Motion tokens. Strong ease-out for entrances, ease-in-out for things moving on screen. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-door: cubic-bezier(0.65, 0, 0.25, 1);
 }
 
 @layer base {
+  :root { --header-h: 4.6rem; }
   html {
+    scroll-padding-top: calc(var(--header-h) + 1rem);
     background: var(--color-ivory);
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -69,8 +77,33 @@
   }
   @media (min-width: 48rem) { .wrap { padding-inline: 2rem; } }
 
-  .section { padding-block: 4rem; }
-  @media (min-width: 64rem) { .section { padding-block: 6rem; } }
+  .section { padding-block: 4.5rem; }
+  @media (min-width: 64rem) { .section { padding-block: 7.5rem; } }
+
+  /* Big editorial display type: Playfair at poster sizes, set tight. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 450;
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+  }
+  .display-xl { font-size: clamp(3rem, 9vw, 8.5rem); }
+  .display-lg { font-size: clamp(2.6rem, 6.4vw, 6rem); }
+  .display-md { font-size: clamp(2.2rem, 4.6vw, 4.25rem); line-height: 1; }
+
+  /* Small label above a heading */
+  .eyebrow {
+    display: block;
+    color: var(--color-gold-text);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .on-dark .eyebrow { color: var(--color-gold); }
+
+  /* Thin gold rule between sections */
+  .hairline { border-top: 1px solid color-mix(in srgb, var(--color-gold) 75%, transparent); }
 
   .btn {
     display: inline-flex;
@@ -83,8 +116,11 @@
     font-weight: 600;
     font-size: var(--text-sm);
     text-decoration: none;
-    transition: background-color 150ms, color 150ms, border-color 150ms;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out);
   }
+  .btn:active { transform: scale(0.97); }
+  .btn .arrow { transition: transform 200ms var(--ease-out); }
+  .btn:hover .arrow { transform: translateX(3px); }
   .btn-primary { background: var(--color-olive); color: var(--color-ivory); }
   .btn-primary:hover { background: var(--color-olive-deep); }
   .btn-gold { background: var(--color-gold); color: var(--color-olive-deep); }
@@ -111,7 +147,7 @@
     min-height: 3rem;
     padding: 0.75rem 0.875rem;
     border: 1.5px solid var(--color-stone);
-    border-radius: var(--radius-btn);
+    border-radius: 6px;
     background: white;
     font: inherit;
     font-size: var(--text-sm);
@@ -122,6 +158,22 @@
   .field textarea:focus-visible { border-color: var(--color-olive); }
   .field [aria-invalid='true'] { border-color: #a3341f; }
   .field .error { color: #a3341f; font-size: var(--text-xs); font-weight: 600; }
+}
+
+/* Scroll reveal for a few hand-picked elements (not every block). Pure CSS: browsers without
+   scroll-driven animations, and reduced-motion users, just see the content. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(2.5rem); }
+  to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

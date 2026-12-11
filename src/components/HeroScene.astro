@@ -21,8 +21,8 @@ const { alt, class: className } = Astro.props;
     <Picture
       src={building}
       alt={alt}
-      widths={[900, 1300, 1859]}
-      sizes="(max-width: 767px) 1100px, 1860px"
+      widths={[960, 1440, 1920, 2560, 3200]}
+      sizes="(max-width: 767px) 1100px, 100vw"
       formats={['avif', 'webp']}
       loading="eager"
       fetchpriority="high"
@@ -35,6 +35,7 @@ const { alt, class: className } = Astro.props;
       <Walker class="w-front" coat="#5c3d27" legs="#1f2326" skin="#a07c62" bag="#fbf9f1" />
       <Walker class="w-pair-a" coat="#6b6f74" legs="#2a2c30" skin="#4a3527" flip />
       <Walker class="w-pair-b" coat="#c4a962" legs="#33302a" skin="#4a3527" flip scale={0.62} />
+      <Walker class="w-enter-2" coat="#efe9de" legs="#3a3f45" skin="#c79a7a" bag="#1f3b24" scale={0.97} />
     </div>
   </div>
 </div>
@@ -133,6 +134,12 @@ const { alt, class: className } = Astro.props;
     --dur: 26s;
     --delay: -14s;
   }
+  .people :global(.w-enter-2) {
+    --y: 57.4%;
+    --route: enter-2;
+    --dur: 32s;
+    --delay: -27s;
+  }
   .people :global(.w-pair-a),
   .people :global(.w-pair-b) {
     --y: 57.6%;
@@ -162,6 +169,12 @@ const { alt, class: className } = Astro.props;
     3% { opacity: 1; }
     62% { transform: translateX(26.2%) translateY(0); opacity: 1; }
     68%, 100% { transform: translateX(26.2%) translateY(-1.4%); opacity: 0; }
+  }
+  @keyframes enter-2 {
+    0% { transform: translateX(-3%); opacity: 0; }
+    3% { opacity: 1; }
+    55% { transform: translateX(26.2%) translateY(0); opacity: 1; }
+    61%, 100% { transform: translateX(26.2%) translateY(-1.4%); opacity: 0; }
   }
   @keyframes exit {
     0%, 30% { transform: translateX(26.6%) translateY(-1.4%); opacity: 0; }
@@ -200,5 +213,6 @@ const { alt, class: className } = Astro.props;
     .people :global(.w-exit) { transform: translateX(20%); }
     .people :global(.w-pair-a) { transform: translateX(82%); }
     .people :global(.w-pair-b) { transform: translateX(83.2%); }
+    .people :global(.w-enter-2) { transform: translateX(9%); }
   }
 </style>

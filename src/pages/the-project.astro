@@ -7,8 +7,9 @@ import { breadcrumbLd } from '../lib/schema';
 import { SITE } from '../lib/site';
 import sitePlan from '../assets/renderings/site-plan.jpg';
 import Photo from '../components/Photo.astro';
+import hero from '../assets/renderings/storefront-hero.jpg';
 import before from '../assets/renderings/existing-building.jpg';
-import after from '../assets/renderings/storefront-wide.jpg';
+import after from '../assets/renderings/storefront-hero.jpg';
 
 const timeline = (await getCollection('timeline')).sort((a, b) => a.data.order - b.data.order);
 const gallery = (await getCollection('gallery')).sort((a, b) => a.data.order - b.data.order);
@@ -22,6 +23,10 @@ const [lead, ...rest] = gallery.filter((g) => g.id !== 'existing');
   jsonLd={[breadcrumbLd(site, [{ name: 'The project', path: '/the-project/' }])]}
 >
   <PageIntro
+    eyebrow="The project"
+    image={hero}
+    imageAlt="Concept rendering of the renovated frontage: the arched Bibi’s Market entrance and a row of glass storefronts behind a renewed parking lot."
+    imagePosition="26% 66%"
     title="From a brick building to a neighbourhood centre"
     lede={`The single-storey building at 1644 Bank Street is being renovated into Bibi’s Mall: everyday shopping, health care and a place to sit down with family, all in one stop. We’re aiming for a soft opening in ${SITE.opening}.`}
   />
@@ -97,7 +102,7 @@ const [lead, ...rest] = gallery.filter((g) => g.id !== 'existing');
       {
         lead && (
           <figure class="mt-10">
-            <Picture src={lead.data.image} alt={lead.data.alt} widths={[640, 1024, 1600]} sizes="(min-width: 1216px) 72rem, 95vw" formats={['avif', 'webp']} class="w-full rounded-[2px]" />
+            <Picture src={lead.data.image} alt={lead.data.alt} widths={[640, 1024, 1600]} sizes="(min-width: 1216px) 72rem, 95vw" formats={['avif', 'webp']} class="w-full rounded-[var(--radius-photo)]" />
             <figcaption class="mt-3 text-sm text-ink-muted">{lead.data.caption}</figcaption>
           </figure>
         )
@@ -107,7 +112,7 @@ const [lead, ...rest] = gallery.filter((g) => g.id !== 'existing');
           rest.map((g) => (
             <li>
               <figure>
-                <Picture src={g.data.image} alt={g.data.alt} widths={[400, 640, 900]} sizes="(min-width: 1024px) 23rem, (min-width: 640px) 45vw, 95vw" formats={['avif', 'webp']} class="aspect-[4/3] w-full rounded-[2px] object-cover" />
+                <Picture src={g.data.image} alt={g.data.alt} widths={[400, 640, 900]} sizes="(min-width: 1024px) 23rem, (min-width: 640px) 45vw, 95vw" formats={['avif', 'webp']} class="aspect-[4/3] w-full rounded-[var(--radius-photo)] object-cover" />
                 <figcaption class="mt-3 text-sm text-ink-muted">{g.data.caption}</figcaption>
               </figure>
             </li>
@@ -134,7 +139,7 @@ const [lead, ...rest] = gallery.filter((g) => g.id !== 'existing');
         widths={[480, 720, 960]}
         sizes="(min-width: 768px) 45vw, 90vw"
         formats={['avif', 'webp']}
-        class="mx-auto max-h-[40rem] w-auto rounded-[2px] border border-stone"
+        class="mx-auto max-h-[40rem] w-auto rounded-[var(--radius-photo)] border border-stone"
       />
     </div>
   </section>

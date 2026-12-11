@@ -1,5 +1,5 @@
 [
-  { "id": "storefronts", "image": "../assets/renderings/storefront-wide.jpg", "alt": "Concept rendering of the renovated mall frontage, with an arched Bibi's Market entrance and a row of glass storefronts behind a parking lot.", "caption": "The renovated frontage, with the arched Bibi's Market entrance.", "order": 1 },
+  { "id": "storefronts", "image": "../assets/renderings/storefront-hero.jpg", "alt": "Concept rendering of the renovated mall frontage, with an arched Bibi's Market entrance and a row of glass storefronts behind a parking lot.", "caption": "The renovated frontage, with the arched Bibi's Market entrance.", "order": 1 },
   { "id": "supermarket", "image": "../assets/renderings/supermarket.jpg", "alt": "Concept rendering of the Bibi's supermarket storefront.", "caption": "Bibi's supermarket: butcher, produce and groceries.", "order": 2 },
   { "id": "cafeteria", "image": "../assets/renderings/cafeteria-counter.jpg", "alt": "Concept rendering of the cafeteria counter with pastry displays and green leather chairs.", "caption": "Bibi's Cafeteria and bakery counter.", "order": 3 },
   { "id": "cafeteria-seating", "image": "../assets/renderings/cafeteria-seating.jpg", "alt": "Concept rendering of cafeteria seating beside glass walls looking onto the mall corridor.", "caption": "Cafeteria seating along the mall corridor.", "order": 4 },

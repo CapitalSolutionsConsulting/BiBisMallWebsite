@@ -21,7 +21,7 @@ const preset = Astro.url.searchParams.get('type') ?? '';
 />
 {
   state !== 'success' && (
-    <form method="POST" action={actions.contact} class="grid gap-6">
+    <form data-no-cta method="POST" action={actions.contact} class="grid gap-6">
       <div class="grid gap-6 sm:grid-cols-2">
         <div class="field">
           <label for="c-name">Name</label>

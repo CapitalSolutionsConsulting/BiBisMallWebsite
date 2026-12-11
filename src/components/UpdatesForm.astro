@@ -32,7 +32,7 @@ const dark = tone === 'dark';
 </div>
 {
   state !== 'success' && (
-    <form method="POST" action={`/news-events/${actions.subscribe}#updates`} class="grid gap-6">
+    <form data-no-cta method="POST" action={`/news-events/${actions.subscribe}#updates`} class="grid gap-6">
       <div class="field">
         <label for="u-email" class:list={[dark && 'text-ivory']}>Email</label>
         <div class="flex flex-col gap-3 sm:flex-row">

@@ -7,6 +7,7 @@ import PageIntro from '../components/PageIntro.astro';
 import LeasingForm from '../components/LeasingForm.astro';
 import { breadcrumbLd } from '../lib/schema';
 import { LEASING, tel } from '../lib/site';
+import frontage from '../assets/renderings/storefront-hero.jpg';
 import plan from '../assets/renderings/plan-small-units.jpg';
 
 const units = (await getCollection('units')).map((u) => u.data);
@@ -54,12 +55,16 @@ const site = Astro.site ?? new URL(Astro.url.origin);
   jsonLd={[breadcrumbLd(site, [{ name: 'Lease a space', path: '/lease-a-space/' }])]}
 >
   <PageIntro
+    eyebrow="Leasing"
     title="Lease a space at Bibi’s Mall"
     lede="Interested in bringing your business to Bank Street? Tell us a little about your plans and our leasing team will be in touch."
+    image={frontage}
+    imagePosition="28% 66%"
+    imageAlt="Concept rendering of the renovated frontage, with the arched Bibi’s Market entrance and a row of glass storefronts behind a parking lot."
   >
     <p class="mt-6 max-w-prose border-l-2 border-gold pl-4 text-ink">{LEASING.offer.summary}</p>
     <div class="mt-8 flex flex-wrap gap-4">
-      <a href="#enquire" class="btn btn-primary">Make a leasing enquiry</a>
+      <a href="#enquire" class="btn btn-primary">Make a leasing enquiry <span class="arrow" aria-hidden="true">→</span></a>
       <a href={tel(LEASING.contact.phone)} class="btn btn-outline text-olive">Call {LEASING.contact.phone}</a>
     </div>
   </PageIntro>
@@ -212,7 +217,7 @@ const site = Astro.site ?? new URL(Astro.url.origin);
           widths={[480, 800, 1100]}
           sizes="(min-width: 1024px) 45vw, 90vw"
           formats={['avif', 'webp']}
-          class="w-full rounded-[2px] border border-stone bg-white"
+          class="w-full rounded-[var(--radius-photo)] border border-stone bg-white"
         />
         <figcaption class="mt-3 text-xs text-ink-muted">Preliminary floor plan. Not to scale.</figcaption>
       </figure>

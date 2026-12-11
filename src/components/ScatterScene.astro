@@ -1,0 +1,152 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+/**
+ * A scroll scene: a headline at the centre of a line drawing of the mall corridor. On wide screens the section
+ * pins while four renderings, stacked at the centre, spread out to the corners (CSS scroll-driven animation).
+ * Browsers without support, small screens and reduced motion get the finished layout.
+ */
+interface Shot {
+  img: ImageMetadata;
+  alt: string;
+}
+interface Props {
+  shots: [Shot, Shot, Shot, Shot];
+  title: string;
+  lede: string;
+}
+const { shots, title, lede } = Astro.props;
+---
+
+<section class="scene">
+  <div class="stick">
+    <svg class="lines" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="1" y="1" width="998" height="598" rx="18" />
+      <rect x="230" y="150" width="540" height="300" />
+      <path d="M1 1 230 150M999 1 770 150M1 599 230 450M999 599 770 450" />
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => <path d={`M${230 + k * 67.5} 150 ${1 + k * 124.75} 1M${230 + k * 67.5} 450 ${1 + k * 124.75} 599`} />)}
+      {[0, 1, 2, 3].map((k) => <path d={`M230 ${150 + k * 100} 1 ${1 + k * 199.3}M770 ${150 + k * 100} 999 ${1 + k * 199.3}`} />)}
+    </svg>
+
+    <div class="copy">
+      <h2 class="display display-md text-olive">{title}</h2>
+      <p class="mx-auto mt-6 max-w-lg text-ink-muted">{lede}</p>
+    </div>
+
+    {
+      shots.map((s, i) => (
+        <figure class={`shot shot-${i + 1}`}>
+          <Picture src={s.img} alt={s.alt} widths={[400, 640, 900]} sizes="(min-width: 768px) 24vw, 46vw" formats={['avif', 'webp']} />
+        </figure>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .scene {
+    padding-block: 4rem;
+  }
+  .stick {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    padding-inline: 1.25rem;
+  }
+  .lines { display: none; }
+  .copy {
+    grid-column: 1 / -1;
+    padding-block: 1rem 2.5rem;
+    text-align: center;
+  }
+  .shot {
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius-photo);
+    aspect-ratio: 4 / 3;
+    background: var(--color-stone);
+  }
+  .shot :global(picture),
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Wide screens: pinned scene */
+  @media (min-width: 64rem) {
+    .scene {
+      height: 230svh;
+      padding: 0;
+      view-timeline-name: --scatter;
+    }
+    .stick {
+      position: sticky;
+      top: 0;
+      display: block;
+      height: 100svh;
+      padding: 0;
+      overflow: hidden;
+      container-type: size;
+    }
+    .lines {
+      display: block;
+      position: absolute;
+      inset: 9cqh 12cqw;
+      width: 76cqw;
+      height: 82cqh;
+      fill: none;
+      stroke: var(--color-stone);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+    }
+    .lines :global(*) { vector-effect: non-scaling-stroke; }
+    .copy {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      padding: 0 28cqw;
+    }
+    .shot {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--w);
+      aspect-ratio: 4 / 3;
+      z-index: 2;
+    }
+    .shot-1 { --x: 6cqw; --y: 12cqh; --w: 20cqw; --r: -4deg; }
+    .shot-2 { --x: 73cqw; --y: 9cqh; --w: 21cqw; --r: 3deg; }
+    .shot-3 { --x: 4cqw; --y: 58cqh; --w: 19cqw; --r: 5deg; }
+    .shot-4 { --x: 74cqw; --y: 57cqh; --w: 21cqw; --r: -2deg; }
+  }
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .shot {
+        animation: spread linear both;
+        animation-timeline: --scatter;
+        animation-range: contain 0% contain 55%;
+      }
+      .copy {
+        animation: copy-in linear both;
+        animation-timeline: --scatter;
+        animation-range: contain 15% contain 50%;
+      }
+    }
+  }
+  /* Start stacked at the centre, slightly turned, then spread to the resting layout. */
+  @keyframes spread {
+    from {
+      translate: calc(50cqw - var(--x) - var(--w) / 2) calc(50cqh - var(--y) - var(--w) * 0.375);
+      rotate: var(--r);
+      scale: 1.25;
+    }
+  }
+  @keyframes copy-in {
+    from { opacity: 0; scale: 0.94; }
+  }
+</style>
