@@ -10,13 +10,16 @@ const SITE = process.env.SITE_URL ?? 'https://bibismall.ca';
 export default defineConfig({
   site: SITE,
   trailingSlash: 'ignore',
+  // The site doesn't use Astro.session. Without this the Cloudflare adapter adds a SESSION KV binding with no id,
+  // which `wrangler versions upload` (PR preview builds) can't provision, so every preview build failed.
+  session: false,
   // Inline CSS so the hero paints without waiting on a stylesheet request.
   build: { inlineStylesheets: 'always' },
   adapter: cloudflare({
     // Optimise images at build time so no Images binding is needed.
     imageService: 'compile',
   }),
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/lease-a-space/enquire') })],
   vite: {
     plugins: [tailwindcss()],
   },

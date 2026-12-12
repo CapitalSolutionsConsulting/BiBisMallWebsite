@@ -127,11 +127,14 @@ const { steps } = Astro.props;
       justify-content: center;
     }
     .inline-img { display: none; }
-    .is-enhanced .step {
-      opacity: 0.35;
-      transition: opacity 300ms ease;
+    /* Steps that aren't active dim only their heading, and keep 3:1 contrast. Body text stays full strength. */
+    @media (prefers-reduced-motion: no-preference) {
+      .is-enhanced .step h3 {
+        color: color-mix(in srgb, var(--color-olive) 62%, var(--color-stone-soft));
+        transition: color 300ms ease;
+      }
+      .is-enhanced .step.is-active h3 { color: var(--color-olive); }
     }
-    .is-enhanced .step.is-active { opacity: 1; }
     .pin { display: block; }
     .frame {
       position: sticky;

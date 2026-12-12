@@ -35,7 +35,7 @@ const openUnits = units.filter((u) => u.data.status === 'available' || u.data.st
 const upcoming = (await getCollection('events')).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf()).slice(0, 3);
 const marquee = [...new Set(services.flatMap((s) => (s.data.includes.length ? s.data.includes : [s.data.name])))];
 const statementImgs = [
-  { img: marketArch, alt: '' },
+  { img: marketArch, alt: '', pos: '50% 0%' },
   { img: physioDesk, alt: '' },
   { img: cafePastry, alt: '' },
   { img: lounge, alt: '' },
@@ -59,13 +59,13 @@ const statementImgs = [
       <h1 class="display text-[clamp(3rem,11vw,4rem)] leading-[0.95] md:text-[clamp(3.5rem,5.7vw,6.75rem)]">
         {SITE.tagline.map((word, i) => (
           <>
-            <span class:list={['line block md:inline-block', i === 1 && 'italic text-gold']} style={`--d:${i}`}>{word}</span>{' '}
+            <span class:list={['line block md:inline-block', i === 1 && 'text-gold']} style={`--d:${i}`}>{word}</span>{' '}
           </>
         ))}
         <span class="sr-only">{SITE.name}, {fullAddress}</span>
       </h1>
       <div class="line mt-7 flex flex-col gap-7 md:mt-9 md:flex-row md:items-end md:justify-between md:gap-12" style="--d:3">
-        <p class="max-w-xl text-lg text-ivory/90">
+        <p class="order-last max-w-xl text-lg text-ivory/90 md:order-none">
           A supermarket, a medical clinic, a cafeteria and everyday services under one roof at 1644 Bank Street, Ottawa.
           Soft opening {SITE.opening}.
         </p>
@@ -84,14 +84,14 @@ const statementImgs = [
         {
           statementImgs.map((s, i) => (
             <div class="still absolute inset-0" style={`--n:${i}`}>
-              <Picture src={s.img} alt="" widths={[360, 720]} sizes="(min-width: 768px) 22rem, 90vw" formats={['avif', 'webp']} class="h-full w-full object-cover" />
+              <Picture src={s.img} alt="" widths={[360, 720]} sizes="(min-width: 768px) 22rem, 90vw" formats={['avif', 'webp']} class="h-full w-full object-cover" style={'pos' in s && s.pos ? `object-position:${s.pos}` : undefined} />
             </div>
           ))
         }
       </div>
       <p class="font-display text-[clamp(1.75rem,3.3vw,3rem)] leading-[1.15] tracking-[-0.015em] text-olive">
         We’re renewing the plaza at 1644 Bank Street into a neighbourhood centre: groceries, health care and a place to sit
-        down with family, <span class="text-gold-text italic">all in one stop.</span>
+        down with family, <span class="text-gold-text">all in one stop.</span>
       </p>
     </div>
 
@@ -197,6 +197,7 @@ const statementImgs = [
               body: LEASING.offer.summary,
               img: marketArch,
               alt: 'Concept rendering of the arched Bibi’s Market entrance with planters either side of the doors.',
+              position: '50% 0%',
             },
           ]}
         />

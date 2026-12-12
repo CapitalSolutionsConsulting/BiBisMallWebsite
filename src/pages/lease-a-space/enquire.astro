@@ -1,0 +1,23 @@
+---
+// Receives the leasing form from the prerendered Lease page and shows the result, or the form again with errors.
+export const prerender = false;
+import Base from '../../layouts/Base.astro';
+import LeasingForm from '../../components/LeasingForm.astro';
+import { LEASING, tel } from '../../lib/site';
+---
+
+<Base title="Leasing enquiry" description="Send a leasing enquiry to Bibi's Mall, 1644 Bank Street, Ottawa." noindex>
+  <section id="enquire" class="section scroll-mt-4" aria-labelledby="enquire-heading">
+    <div class="wrap grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <div>
+        <h1 id="enquire-heading" class="display display-md text-olive">Leasing enquiry</h1>
+        <p class="mt-4 text-ink-muted">
+          {LEASING.contact.name} will reply by email, usually within two business days. Prefer to talk? Call{' '}
+          <a class="link" href={tel(LEASING.contact.phone)}>{LEASING.contact.phone}</a>.
+        </p>
+        <p class="mt-4"><a class="link" href="/lease-a-space/">Back to units and terms</a></p>
+      </div>
+      <LeasingForm />
+    </div>
+  </section>
+</Base>
