@@ -56,7 +56,6 @@ const site = Astro.site ?? new URL(Astro.url.origin);
   jsonLd={[breadcrumbLd(site, [{ name: 'Lease a space', path: '/lease-a-space/' }])]}
 >
   <PageIntro
-    eyebrow="Leasing"
     title="Lease a space at Bibi’s Mall"
     lede="Interested in bringing your business to Bank Street? Tell us a little about your plans and our leasing team will be in touch."
     image={frontage}
@@ -70,20 +69,23 @@ const site = Astro.site ?? new URL(Astro.url.origin);
     </div>
   </PageIntro>
 
-  <section class="section">
-    <div class="wrap grid gap-12 md:grid-cols-3 md:gap-10">
-      <div>
-        <h2 class="text-xl text-olive">Busy neighbours</h2>
-        <p class="mt-3 text-ink-muted">A supermarket, a medical clinic, a pharmacy and a cafeteria give people reasons to visit several times a week.</p>
-      </div>
-      <div>
-        <h2 class="text-xl text-olive">Easy to reach</h2>
-        <p class="mt-3 text-ink-muted">Frontage on Bank Street, a second entrance from Heron Road and a renewed parking lot.</p>
-      </div>
-      <div>
-        <h2 class="text-xl text-olive">Right-sized units</h2>
-        <p class="mt-3 text-ink-muted">Small units suit a boutique, a service counter or a practitioner’s office, without paying for space you won’t use.</p>
-      </div>
+  <section class="section" aria-labelledby="why-heading">
+    <div class="wrap grid gap-10 md:grid-cols-[1fr_1.6fr] md:gap-16">
+      <h2 id="why-heading" class="display display-md text-olive">Why lease here</h2>
+      <dl class="divide-y divide-stone border-y border-stone">
+        {
+          [
+            ['Busy neighbours', 'A supermarket, a medical clinic, a pharmacy and a cafeteria give people reasons to visit several times a week.'],
+            ['Easy to reach', 'Frontage on Bank Street, a second entrance from Heron Road and a renewed parking lot.'],
+            ['Right-sized units', 'Small units suit a boutique, a service counter or a practitioner’s office, without paying for space you won’t use.'],
+          ].map(([term, text]) => (
+            <div class="grid gap-1 py-5 sm:grid-cols-[11rem_1fr] sm:gap-8">
+              <dt class="font-semibold text-olive">{term}</dt>
+              <dd class="text-ink-muted">{text}</dd>
+            </div>
+          ))
+        }
+      </dl>
     </div>
   </section>
 
