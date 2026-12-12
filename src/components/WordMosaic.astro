@@ -23,7 +23,7 @@ type Tile = { img: ImageMetadata; grow?: number; mobile?: boolean; pos?: string 
 type Item = string | Tile;
 
 const rows: Item[][] = [
-  ['Shop,', { img: marketArch, grow: 0.8, pos: '50% 20%' }, { img: cafePastry, mobile: true }, { img: storefront, grow: 1.4 }],
+  ['Shop,', { img: marketArch, grow: 0.8, pos: '50% 10%' }, { img: cafePastry, mobile: true }, { img: storefront, grow: 1.4 }],
   [{ img: clinicChairs, mobile: true }, { img: supermarket, grow: 1.6 }, 'heal,'],
   ['eat', { img: cafeChairs, grow: 1.3, mobile: true }, { img: chiro }, { img: rehab }],
   [{ img: lounge }, { img: physioDesk, grow: 1.2 }, 'and gather'],
@@ -87,7 +87,6 @@ const sentence = 'Shop, heal, eat and gather at Bibi’s.';
   }
   .row:nth-child(2) .word,
   .row:nth-child(4) .word {
-    font-style: italic;
     color: var(--color-gold-text);
   }
   .tile {

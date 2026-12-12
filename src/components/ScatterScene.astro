@@ -79,7 +79,8 @@ const { shots, title, lede } = Astro.props;
   /* Wide screens: pinned scene */
   @media (min-width: 64rem) {
     .scene {
-      height: 230svh;
+      /* Only as tall as one screen unless the scroll animation runs (see below), so nothing is left empty. */
+      height: 100svh;
       padding: 0;
       view-timeline-name: --scatter;
     }
@@ -126,6 +127,7 @@ const { shots, title, lede } = Astro.props;
   }
   @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
+      .scene { height: 230svh; }
       .shot {
         animation: spread linear both;
         animation-timeline: --scatter;

@@ -9,8 +9,10 @@ const fieldErrors = result?.error && isInputError(result.error) ? result.error.f
 const err = (k: string) => (fieldErrors as Record<string, string[] | undefined>)[k]?.[0];
 const formError = result?.error && !isInputError(result.error) ? result.error.message : undefined;
 const state = result?.data ? 'success' : result?.error ? 'error' : 'idle';
-const unit = Astro.url.searchParams.get('unit') ?? '';
-const suite = (Astro.url.searchParams.get('space') ?? '').slice(0, 60);
+// On the prerendered Lease page the query string isn't known at build time, so a small script fills this in.
+const params = Astro.isPrerendered ? new URLSearchParams() : Astro.url.searchParams;
+const unit = params.get('unit') ?? '';
+const suite = (params.get('space') ?? '').slice(0, 60);
 ---
 
 <FormStatus
@@ -22,7 +24,7 @@ const suite = (Astro.url.searchParams.get('space') ?? '').slice(0, 60);
 />
 {
   state !== 'success' && (
-    <form data-no-cta method="POST" action={`${actions.leasing}#enquire`} class="grid gap-6">
+    <form data-no-cta method="POST" action={`/lease-a-space/enquire/${actions.leasing}#enquire`} class="grid gap-6">
       <div class="grid gap-6 sm:grid-cols-2">
         <div class="field">
           <label for="l-name">Your name</label>
@@ -70,5 +72,17 @@ const suite = (Astro.url.searchParams.get('space') ?? '').slice(0, 60);
         <button type="submit" class="btn btn-primary">Send leasing enquiry</button>
       </div>
     </form>
+  )
+}
+{
+  Astro.isPrerendered && (
+    <script is:inline>
+      (function () {
+        var q = new URLSearchParams(location.search);
+        var f = document.getElementById('l-space');
+        var v = q.get('unit') ? 'Unit ' + q.get('unit') : (q.get('space') || '').slice(0, 60);
+        if (f && v && !f.value) f.value = v;
+      })();
+    </script>
   )
 }

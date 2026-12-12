@@ -16,7 +16,7 @@ export default defineConfig({
     // Optimise images at build time so no Images binding is needed.
     imageService: 'compile',
   }),
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/lease-a-space/enquire') })],
   vite: {
     plugins: [tailwindcss()],
   },

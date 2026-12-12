@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import UpdatesForm from '../components/UpdatesForm.astro';
 import { breadcrumbLd } from '../lib/schema';
-import { SITE, fullAddress } from '../lib/site';
+import { SITE, SAMPLE_CONTENT, fullAddress } from '../lib/site';
 import { isoDate, longDate, shortDate } from '../lib/dates';
 
 const events = (await getCollection('events')).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
@@ -14,7 +14,8 @@ const news = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() 
 const audience = { community: 'For neighbours', tenants: 'For businesses' } as const;
 const site = Astro.site ?? new URL(Astro.url.origin);
 
-const eventsLd = events.map((e) => ({
+// Sample events must not reach Google as structured data, so Event schema is only output once the content is real.
+const eventsLd = (SAMPLE_CONTENT ? [] : events).map((e) => ({
   '@context': 'https://schema.org',
   '@type': 'Event',
   name: e.data.title,
