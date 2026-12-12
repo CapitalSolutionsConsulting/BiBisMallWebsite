@@ -19,7 +19,7 @@ const { title, lede, eyebrow, image, imageAlt = '', imagePosition = 'center' } =
 <section class="intro">
   <div class="wrap pb-14 pt-14 md:pb-20 md:pt-24">
     {eyebrow && <span class="eyebrow">{eyebrow}</span>}
-    <h1 class="display display-lg mt-4 max-w-5xl text-olive">{title}</h1>
+    <h1 class:list={['display display-lg max-w-5xl text-olive', eyebrow && 'mt-4']}>{title}</h1>
     {lede && <p class="mt-8 max-w-prose text-lg text-ink-muted">{lede}</p>}
     <slot />
   </div>

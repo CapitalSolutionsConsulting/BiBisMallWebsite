@@ -56,6 +56,10 @@ const { shots, title, lede } = Astro.props;
     padding-inline: 1.25rem;
   }
   .lines { display: none; }
+  /* Phones: the four pictures repeat the word mosaic just above, so only the headline shows. */
+  @media (max-width: 47.99rem) {
+    .shot { display: none; }
+  }
   .copy {
     grid-column: 1 / -1;
     padding-block: 1rem 2.5rem;
