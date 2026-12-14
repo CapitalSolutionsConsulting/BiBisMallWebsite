@@ -12,8 +12,10 @@ interface Props {
   image?: ImageMetadata;
   imageAlt?: string;
   imagePosition?: string;
+  /** false hides the picture on phones, to keep a long page shorter. */
+  imageOnPhone?: boolean;
 }
-const { title, lede, eyebrow, image, imageAlt = '', imagePosition = 'center' } = Astro.props;
+const { title, lede, eyebrow, image, imageAlt = '', imagePosition = 'center', imageOnPhone = true } = Astro.props;
 ---
 
 <section class="intro">
@@ -25,7 +27,7 @@ const { title, lede, eyebrow, image, imageAlt = '', imagePosition = 'center' } =
   </div>
   {
     image && (
-      <div class="mx-auto max-w-[96rem] px-3 md:px-6">
+      <div class:list={['mx-auto max-w-[96rem] px-3 md:px-6', !imageOnPhone && 'hidden md:block']}>
         <div class="frame h-[42svh] min-h-64 overflow-hidden rounded-[var(--radius-photo)] bg-stone md:h-[62svh]">
           <Picture
             src={image}

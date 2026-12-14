@@ -23,7 +23,11 @@ export function shoppingCenterLd(site: URL) {
     ...(SITE.phone ? { telephone: SITE.phone } : {}),
     ...(SITE.email ? { email: SITE.email } : {}),
     hasMap: SITE.mapsUrl,
-    sameAs: SITE.social.map((s) => s.href),
+    ...(SITE.geo ? { geo: { '@type': 'GeoCoordinates', ...SITE.geo } } : {}),
+    ...(SITE.hours.length
+      ? { openingHoursSpecification: SITE.hours.map((h) => ({ '@type': 'OpeningHoursSpecification', ...h })) }
+      : {}),
+    ...(SITE.social.length ? { sameAs: SITE.social.map((s) => s.href) } : {}),
   };
 }
 

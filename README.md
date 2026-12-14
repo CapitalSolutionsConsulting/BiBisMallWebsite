@@ -56,6 +56,8 @@ npx wrangler secret put TURNSTILE_SECRET_KEY
 SITE_URL=https://bibismall.ca PUBLIC_TURNSTILE_SITE_KEY=... PUBLIC_GA4_ID=G-... npm run deploy
 ```
 
+Forms refuse every submission in a production build until `TURNSTILE_SECRET_KEY` is set (only `astro dev` skips the check), so set it, with `PUBLIC_TURNSTILE_SITE_KEY`, before deploying. For a preview Worker, Cloudflare's test keys (site key `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`) always pass.
+
 `PUBLIC_*` values are inlined at build time, so set them where the build runs (locally or in Workers Builds settings). The Cloudflare adapter also declares a `SESSION` KV binding; Wrangler provisions it on first deploy. Then add the custom domain under the Worker's Settings > Domains & Routes.
 
 Pushes to `main` deploy automatically through Cloudflare Workers Builds, which is connected to this GitHub repo. The `name` in `wrangler.jsonc` must stay `bibismallwebsite` to match the Worker in the Cloudflare dashboard, or the build stops with a name mismatch.

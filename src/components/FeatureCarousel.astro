@@ -12,7 +12,8 @@ interface Slide {
   name: string;
   summary: string;
   includes: string[];
-  status: string;
+  /** Status label, already worded (see src/lib/status.ts). */
+  label: string;
   image: ImageMetadata;
   imageAlt: string;
 }
@@ -21,7 +22,6 @@ interface Props {
   label: string;
 }
 const { slides, label } = Astro.props;
-const statusLabel: Record<string, string> = { confirmed: 'Confirmed', planned: 'Planned', proposed: 'Proposed', open: 'Open now' };
 ---
 
 <div class="fc" data-carousel role="region" aria-roledescription="carousel" aria-label={label} style="--dur: 7s">
@@ -47,7 +47,7 @@ const statusLabel: Record<string, string> = { confirmed: 'Confirmed', planned: '
         slides.map((s, i) => (
           <div class="text" data-text={i} hidden={i !== 0} aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}: ${s.name}`} role="group">
             <h3 class="display display-lg text-olive">{s.name}</h3>
-            <p class="mt-2 text-sm font-semibold text-gold-text">{statusLabel[s.status] ?? ''}</p>
+            <p class="mt-2 text-sm font-semibold text-gold-text">{s.label}</p>
             <p class="mt-6 max-w-md text-ink">{s.summary}</p>
             {s.includes.length > 0 && (
               <ul class="mt-6 flex max-w-md flex-wrap gap-2 text-xs font-medium">

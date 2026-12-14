@@ -1,12 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import Photo from '../components/Photo.astro';
 import { breadcrumbLd } from '../lib/schema';
+import { getServicesWithStatus } from '../lib/status';
 import counter from '../assets/renderings/cafeteria-counter.jpg';
 
-const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const services = await getServicesWithStatus();
 const site = Astro.site ?? new URL(Astro.url.origin);
 ---
 
@@ -26,7 +26,7 @@ const site = Astro.site ?? new URL(Astro.url.origin);
     <div class="wrap">
       <nav aria-label="On this page" class="mb-14">
         <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          {services.map((s) => <li><a class="link" href={`#${s.id}`}>{s.data.name}</a></li>)}
+          {services.map((s) => <li><a class="link inline-block py-1" href={`#${s.id}`}>{s.data.name}</a></li>)}
         </ul>
       </nav>
 
@@ -37,14 +37,20 @@ const site = Astro.site ?? new URL(Astro.url.origin);
               <div class="max-w-prose">
                 <h2 class="text-2xl text-olive">
                   {s.data.name}
-                  {s.data.status === 'proposed' && <span class="ml-3 align-middle font-sans text-xs font-semibold text-gold-text">Proposed</span>}
-                  {s.data.status === 'confirmed' && <span class="ml-3 align-middle font-sans text-xs font-semibold text-olive">Confirmed</span>}
+                  {s.status !== 'planned' && (
+                    <span class:list={['ml-3 align-middle font-sans text-xs font-semibold', s.status === 'confirmed' ? 'text-olive' : 'text-gold-text']}>{s.label}</span>
+                  )}
                 </h2>
                 <p class="mt-4">{s.data.summary}</p>
                 {s.data.includes.length > 0 && (
                   <ul class="mt-5 list-disc space-y-1 pl-5 text-ink-muted marker:text-gold">
                     {s.data.includes.map((x) => <li>{x}</li>)}
                   </ul>
+                )}
+                {s.notes.length > 0 && (
+                  <p class="mt-5 text-sm text-ink-muted">
+                    {s.notes.join('. ')}. <a class="link" href="/lease-a-space/#suites">See the suites</a>
+                  </p>
                 )}
               </div>
               {s.data.image && (
