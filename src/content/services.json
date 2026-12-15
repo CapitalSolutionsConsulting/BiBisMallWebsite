@@ -25,6 +25,11 @@
       "Pharmacy"
     ],
     "status": "confirmed",
+    "spaces": [
+      "physio-suite",
+      "medical-suite",
+      "pharmacy"
+    ],
     "image": "../assets/renderings/physio-reception.jpg",
     "imageAlt": "Concept rendering of the physiotherapy reception, with green velvet chairs, a walnut desk and a green feature wall.",
     "order": 2
@@ -39,6 +44,9 @@
       "Kids' play room"
     ],
     "status": "planned",
+    "spaces": [
+      "cafeteria"
+    ],
     "image": "../assets/renderings/cafeteria-counter.jpg",
     "imageAlt": "Concept rendering of Bibi's Cafeteria, with a pastry counter, marble tables and green leather chairs.",
     "order": 3
@@ -64,6 +72,9 @@
       "Dry cleaning"
     ],
     "status": "planned",
+    "spaces": [
+      "laundromat"
+    ],
     "order": 5
   },
   {
@@ -84,6 +95,9 @@
     "summary": "A hall for weddings, celebrations and community events.",
     "includes": [],
     "status": "proposed",
+    "spaces": [
+      "banquet"
+    ],
     "order": 7
   }
 ]

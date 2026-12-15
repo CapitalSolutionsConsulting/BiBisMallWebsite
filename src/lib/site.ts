@@ -18,6 +18,10 @@ export const SITE = {
   phone: '613-555-0142',
   email: 'hello@bibismall.ca',
   social: [] as { label: string; href: string }[],
+  // TODO: add once confirmed (map pin of the entrance, and hours before opening). Both go into the JSON-LD.
+  geo: null as { latitude: number; longitude: number } | null,
+  /** schema.org openingHoursSpecification entries, e.g. { dayOfWeek: ['Monday'], opens: '09:00', closes: '21:00' } */
+  hours: [] as { dayOfWeek: string[]; opens: string; closes: string }[],
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=1644+Bank+Street+Ottawa+ON',
 } as const;
 

@@ -13,6 +13,8 @@ const services = defineCollection({
       summary: z.string(),
       includes: z.array(z.string()).default([]),
       status: z.enum(['confirmed', 'planned', 'proposed', 'open']).default('planned'),
+      // Ids from spaces.json. When set, the status shown is derived from those spaces (see src/lib/status.ts).
+      spaces: z.array(z.string()).default([]),
       image: image().optional(),
       imageAlt: z.string().optional(),
       order: z.number(),

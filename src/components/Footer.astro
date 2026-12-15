@@ -1,11 +1,16 @@
 ---
 import Logo from './Logo.astro';
 import { NAV, LEASE_LINK, LEASING, SITE, fullAddress, tel } from '../lib/site';
+import { getCollection } from 'astro:content';
 const year = new Date().getFullYear();
+// The leasing band links to the lease page, so it is left off that page.
+const showLeasingBand = !Astro.url.pathname.startsWith(LEASE_LINK.href);
+const sizes = [...(await getCollection('units')), ...(await getCollection('spaces'))].map((u) => u.data.sqft);
 ---
 
 <footer class="on-dark bg-olive-deep text-ivory">
   <div class="wrap pt-20 pb-14 md:pt-28">
+    {showLeasingBand && (
     <div class="grid gap-10 border-b border-ivory/15 pb-16 md:grid-cols-[1fr_auto] md:items-end">
       <div>
         <span class="eyebrow">Leasing now</span>
@@ -14,11 +19,12 @@ const year = new Date().getFullYear();
         </a>
       </div>
       <p class="max-w-sm text-ivory/80">
-        {LEASING.offer.summary}
+        Spaces from {Math.min(...sizes)} to {Math.max(...sizes).toLocaleString('en-CA')} sq ft on Bank Street. Founding tenant offer until {LEASING.offer.deadline}.
       </p>
     </div>
+    )}
 
-    <div class="grid gap-12 pt-14 md:grid-cols-[auto_1fr_1fr_1fr] md:gap-16">
+    <div class:list={['grid gap-12 md:grid-cols-[auto_1fr_1fr_1fr] md:gap-16', showLeasingBand && 'pt-14']}>
       <Logo tone="reversed" class="h-32 w-auto" />
       <div class="space-y-3 text-ivory/80">
         <p class="font-display text-2xl leading-snug text-ivory">{SITE.tagline.join(' ')}</p>

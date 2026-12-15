@@ -4,7 +4,7 @@ import PageIntro from '../components/PageIntro.astro';
 import { SITE } from '../lib/site';
 ---
 
-<Base title="Privacy" description="How the Bibi's Mall website handles what you send through its forms, how spam checks work, and when Google Analytics is used.">
+<Base title="Privacy" description="How the Bibi's Mall website handles what you send through its forms, how spam checks work, and when Google Analytics and Google Maps are used.">
   <PageIntro title="Privacy" lede="This page explains what information this website collects and what we do with it." />
   <section class="section">
     <div class="wrap max-w-prose space-y-8 [&_h2]:text-xl [&_h2]:text-olive [&_p]:mt-3">
@@ -19,6 +19,10 @@ import { SITE } from '../lib/site';
       <div>
         <h2>Analytics</h2>
         <p>If you allow it, we use Google Analytics to count visits and see which pages are useful. Analytics cookies are not set unless you choose “Allow analytics”. You can change your choice by clearing this site’s data in your browser.</p>
+      </div>
+      <div>
+        <h2>Maps</h2>
+        <p>The contact page can show a Google Maps map of our location. It only loads when you choose “Show the map”, and Google then sets its own cookies under <a class="link" href="https://policies.google.com/privacy" rel="noopener">Google’s privacy policy</a>.</p>
       </div>
       <div>
         <h2>Questions</h2>

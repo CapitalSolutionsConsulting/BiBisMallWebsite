@@ -27,8 +27,8 @@ const mapSrc = 'https://www.google.com/maps?q=1644+Bank+Street,+Ottawa,+ON&outpu
           <h2 class="text-xl text-olive">Visit</h2>
           <address class="mt-3 not-italic">
             {fullAddress}<br />
-            <a class="link" href={tel(SITE.phone)}>{SITE.phone}</a><br />
-            <a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            <a class="link inline-block py-1" href={tel(SITE.phone)}>{SITE.phone}</a><br />
+            <a class="link inline-block py-1" href={`mailto:${SITE.email}`}>{SITE.email}</a>
           </address>
           <p class="mt-2 text-ink-muted">Opening {SITE.opening}. Hours will be posted here before we open.</p>
           <a class="link mt-3 inline-block" href={SITE.mapsUrl} target="_blank" rel="noopener">Get directions</a>
@@ -45,12 +45,34 @@ const mapSrc = 'https://www.google.com/maps?q=1644+Bank+Street,+Ottawa,+ON&outpu
     </div>
   </section>
 
+  <!-- Click to load: Google Maps sets its own cookies, so nothing loads from Google until the visitor asks. -->
   <section aria-label="Map" class="border-t border-stone">
-    <iframe
-      title="Map showing 1644 Bank Street, Ottawa"
-      src={mapSrc}
-      class="block h-[24rem] w-full border-0 md:h-[28rem]"
-      loading="lazy"
-      referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div class="map-slot grid h-[24rem] place-items-center bg-stone-soft px-6 text-center md:h-[28rem]" data-map-src={mapSrc}>
+      <div>
+        <p class="font-display text-2xl text-olive">{fullAddress}</p>
+        <p class="mx-auto mt-3 max-w-sm text-sm text-ink-muted">The map is from Google Maps, which sets its own cookies when it loads.</p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button type="button" class="btn btn-primary" data-map-load hidden>Show the map</button>
+          <a class="btn btn-outline text-olive" href={SITE.mapsUrl} target="_blank" rel="noopener">Open in Google Maps</a>
+        </div>
+      </div>
+    </div>
   </section>
+  <script>
+    const slot = document.querySelector<HTMLElement>('.map-slot');
+    const btn = slot?.querySelector<HTMLButtonElement>('[data-map-load]');
+    if (slot && btn) {
+      btn.hidden = false;
+      btn.addEventListener('click', () => {
+        const f = document.createElement('iframe');
+        f.title = 'Map showing 1644 Bank Street, Ottawa';
+        f.src = slot.dataset.mapSrc!;
+        f.className = 'block h-full w-full border-0';
+        f.referrerPolicy = 'no-referrer-when-downgrade';
+        slot.replaceChildren(f);
+        slot.classList.remove('place-items-center', 'px-6', 'grid');
+        f.focus();
+      });
+    }
+  </script>
 </Base>
