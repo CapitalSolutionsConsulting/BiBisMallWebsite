@@ -48,6 +48,24 @@ const BOXES: [string, number, number, number, number][] = [
   ['S20', 92, 980, 188, 1131],
   ['S21', 192, 980, 286, 1131],
 ];
+// The rest of the drawing: rooms that aren't small units for lease. They enlarge too, without a link or status.
+// [name, left, top, right, bottom, scale?]
+const ROOMS: [string, number, number, number, number, number?][] = [
+  ['Butcher shop', 545, 0, 713, 90],
+  ['Butcher washroom', 716, 0, 770, 58],
+  ['Public washroom', 775, 0, 888, 90],
+  ['Accessible washroom', 890, 0, 948, 90],
+  ['Public washroom', 953, 0, 1067, 90],
+  ['Glass office 1', 775, 93, 886, 145],
+  ['Glass office 2', 955, 93, 1067, 145],
+  ['Entry passing bay', 141, 615, 279, 692],
+  ['Existing offices', 290, 980, 530, 1131, 1.3],
+  ['Large suite', 92, 1137, 530, 1400, 1.12],
+  ['Salon', 537, 1293, 650, 1400],
+  ['Massage room', 653, 1293, 767, 1400],
+  ['Store', 770, 1293, 883, 1400],
+  ['Store', 888, 1293, 1000, 1400],
+];
 const W = 1087;
 const H = 1400;
 const pct = (n: number) => +n.toFixed(3);
@@ -57,13 +75,12 @@ const statusLabel = { available: 'Available', reserved: 'Reserved', leased: 'Lea
 // One webp of the plan feeds every hotspot's crop, so it downloads once and only when someone points at the plan.
 const zoomSrc = (await getImage({ src: plan, width: 1600, format: 'webp' })).src;
 
-const hotspots = BOXES.map(([unit, l, t, r, b]) => {
+const boxStyle = (l: number, t: number, r: number, b: number, scale = 1.65) => {
   const x = (l / W) * 100;
   const y = (t / H) * 100;
   const w = ((r - l) / W) * 100;
   const h = ((b - t) / H) * 100;
-  const u = units.get(unit);
-  const style = [
+  return [
     `left:${pct(x)}%`,
     `top:${pct(y)}%`,
     `width:${pct(w)}%`,
@@ -71,12 +88,14 @@ const hotspots = BOXES.map(([unit, l, t, r, b]) => {
     // The crop: the whole plan scaled to this box's size, shifted so the box's own area shows.
     `--bs:${pct(10000 / w)}% ${pct(10000 / h)}%`,
     `--bp:${pct((x / (100 - w)) * 100)}% ${pct((y / (100 - h)) * 100)}%`,
-    // Grow towards the middle of the plan, so units on the edges stay inside the frame.
+    // Grow towards the middle of the plan, so boxes on the edges stay inside the frame.
     `--ox:${pct(x + w / 2)}%`,
     `--oy:${pct(y + h / 2)}%`,
+    `--z:${scale}`,
   ].join(';');
-  return { unit, u, style };
-});
+};
+const hotspots = BOXES.map(([unit, l, t, r, b]) => ({ unit, u: units.get(unit), style: boxStyle(l, t, r, b) }));
+const rooms = ROOMS.map(([, l, t, r, b, z]) => boxStyle(l, t, r, b, z));
 ---
 
 <div class:list={['floor-plan', className]} data-floor-plan style={`--plan:url("${zoomSrc}")`}>
@@ -96,6 +115,7 @@ const hotspots = BOXES.map(([unit, l, t, r, b]) => {
       );
     })
   }
+  {rooms.map((style) => <span class="unit" style={style} aria-hidden="true"><span class="zoom" /></span>)}
 </div>
 
 <script>
@@ -164,7 +184,7 @@ const hotspots = BOXES.map(([unit, l, t, r, b]) => {
   .unit:focus-visible { z-index: 3; }
   .unit:hover .zoom,
   .unit:focus-visible .zoom {
-    transform: scale(1.65);
+    transform: scale(var(--z, 1.65));
     /* A ring, not a shadow: olive outline with an ivory gap so it reads on every unit colour. */
     box-shadow:
       0 0 0 2px var(--color-ivory),
@@ -173,7 +193,7 @@ const hotspots = BOXES.map(([unit, l, t, r, b]) => {
   .unit:hover .tag,
   .unit:focus-visible .tag { opacity: 1; }
   /* Touch screens have no hover: pressing a unit enlarges it, and a tap on a linked unit opens its enquiry. */
-  .unit:active .zoom { transform: scale(1.65); }
+  .unit:active .zoom { transform: scale(var(--z, 1.65)); }
   @media (prefers-reduced-motion: reduce) {
     .zoom { transition: none; }
   }
