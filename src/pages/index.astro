@@ -55,7 +55,7 @@ const statementImgs = [
     </div>
     <div class="pointer-events-none absolute inset-x-0 top-[calc(max(50svh,18rem)-8rem)] h-32 bg-gradient-to-b from-transparent to-olive md:hidden" aria-hidden="true"></div>
     <div class="hero-copy wrap relative pb-14 md:absolute md:inset-x-0 md:bottom-0 md:max-w-[82rem] md:pb-14 lg:pb-16">
-      <h1 class="display text-[clamp(3rem,11vw,4rem)] leading-[0.95] md:text-[clamp(3.5rem,5.7vw,6.75rem)]">
+      <h1 class="display text-[clamp(3rem,11vw,4rem)] leading-[0.95] md:text-[clamp(3.25rem,min(5.7vw,8.5svh),6.75rem)]">
         {SITE.tagline.map((word, i) => (
           <>
             <span class:list={['line block md:inline-block', i === 1 && 'text-gold']} style={`--d:${i}`}>{word}</span>{' '}
@@ -266,8 +266,8 @@ const statementImgs = [
 <style>
   /* Desktop: the photo stops 12rem above the hero's bottom, so the storefront sidewalk (and the walking
      figures) stays above the copy on short screens too. The scrim is sized to the copy block, not the hero,
-     so the headline (gold "Blessings." included) always sits on near-solid olive; it fades out over 6rem
-     above the copy. The soft text shadow is a safety net where the fade meets the photo. */
+     so the headline (gold "Blessings." included) always sits on near-solid olive; it fades out over 3rem
+     above the copy. The headline size also follows the screen height, so short laptop screens keep it on one line. The soft text shadow is a safety net where the fade meets the photo. */
   @media (min-width: 768px) {
     .hero-media { bottom: 12rem; }
     .hero-copy { z-index: 0; }
@@ -275,12 +275,11 @@ const statementImgs = [
       content: '';
       position: absolute;
       z-index: -1;
-      inset: -6rem -50vw 0;
+      inset: -3rem -50vw 0;
       background: linear-gradient(
         to top,
         var(--color-olive) 0%,
-        color-mix(in srgb, var(--color-olive) 92%, transparent) calc(100% - 6rem),
-        color-mix(in srgb, var(--color-olive) 40%, transparent) calc(100% - 2.5rem),
+        color-mix(in srgb, var(--color-olive) 90%, transparent) calc(100% - 3rem),
         transparent 100%
       );
       pointer-events: none;
