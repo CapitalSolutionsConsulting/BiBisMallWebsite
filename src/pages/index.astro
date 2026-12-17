@@ -12,7 +12,7 @@ import UpdatesForm from '../components/UpdatesForm.astro';
 import { SITE, LEASING, fullAddress } from '../lib/site';
 import { isoDate, longDate } from '../lib/dates';
 import { getServicesWithStatus } from '../lib/status';
-import sitePlan from '../assets/renderings/site-plan.jpg';
+import RouteMap from '../components/RouteMap.astro';
 import seating from '../assets/renderings/cafeteria-seating.jpg';
 import clinicLobby from '../assets/renderings/clinic-lobby.jpg';
 import physioBays from '../assets/renderings/physio-bays.jpg';
@@ -171,6 +171,7 @@ const statementImgs = [
               img: planSmall,
               alt: 'Floor plan of the small units along the main and cross hallways, with unit numbers and sizes.',
               fit: 'contain',
+              floorPlan: true,
             },
             {
               title: 'A founding tenant offer',
@@ -217,7 +218,7 @@ const statementImgs = [
 
   <!-- Location -->
   <section class="section hairline">
-    <div class="wrap grid items-center gap-12 md:grid-cols-[1fr_1.1fr] md:gap-16">
+    <div class="wrap grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-16">
       <div class="max-w-md">
         <h2 class="display display-md mt-4 text-olive">Getting here</h2>
         <address class="mt-6 text-lg not-italic">{fullAddress}</address>
@@ -233,15 +234,8 @@ const statementImgs = [
       </div>
       <!-- The site plan is too detailed to read at phone width; phones get the directions button instead. -->
       <figure class="hidden md:block">
-        <Picture
-          src={sitePlan}
-          alt="Illustrated site plan showing Bibi's Mall on the west side of Bank Street, with access from Heron Road to the north and from Bank Street, renewed parking, and a proposed gated entrance."
-          widths={[480, 720, 960]}
-          sizes="(min-width: 768px) 45vw, 90vw"
-          formats={['avif', 'webp']}
-          class="mx-auto max-h-[38rem] w-auto rounded-[var(--radius-photo)] border border-stone"
-        />
-        <figcaption class="mt-3 text-xs text-ink-muted">Concept site plan. Access and entrance details may change.</figcaption>
+        <RouteMap />
+        <figcaption class="mt-3 text-center text-xs text-ink-muted">Concept site plan. The red car shows the drive in from Bank Street. Access and entrance details may change.</figcaption>
       </figure>
     </div>
   </section>
