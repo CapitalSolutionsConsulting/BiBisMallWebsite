@@ -54,7 +54,6 @@ const statementImgs = [
       />
     </div>
     <div class="pointer-events-none absolute inset-x-0 top-[calc(max(50svh,18rem)-8rem)] h-32 bg-gradient-to-b from-transparent to-olive md:hidden" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(to_top,var(--color-olive)_0%,color-mix(in_srgb,var(--color-olive)_75%,transparent)_26%,transparent_55%)] md:block" aria-hidden="true"></div>
     <div class="hero-copy wrap relative pb-14 md:absolute md:inset-x-0 md:bottom-0 md:max-w-[82rem] md:pb-14 lg:pb-16">
       <h1 class="display text-[clamp(3rem,11vw,4rem)] leading-[0.95] md:text-[clamp(3.5rem,5.7vw,6.75rem)]">
         {SITE.tagline.map((word, i) => (
@@ -66,7 +65,7 @@ const statementImgs = [
       </h1>
       <div class="line mt-7 flex flex-col gap-7 md:mt-9 md:flex-row md:items-end md:justify-between md:gap-12" style="--d:3">
         <p class="order-last max-w-xl text-lg text-ivory/90 md:order-none">
-          A supermarket, health care, a cafeteria and everyday services planned under one roof, with a soft opening in
+          A supermarket, health care, a cafeteria and everyday services planned under one roof, with a soft opening in{' '}
           {SITE.opening}.
         </p>
         <div class="flex shrink-0 flex-wrap gap-3">
@@ -265,6 +264,32 @@ const statementImgs = [
 </Base>
 
 <style>
+  /* Desktop: the photo stops 12rem above the hero's bottom, so the storefront sidewalk (and the walking
+     figures) stays above the copy on short screens too. The scrim is sized to the copy block, not the hero,
+     so the headline (gold "Blessings." included) always sits on near-solid olive; it fades out over 6rem
+     above the copy. The soft text shadow is a safety net where the fade meets the photo. */
+  @media (min-width: 768px) {
+    .hero-media { bottom: 12rem; }
+    .hero-copy { z-index: 0; }
+    .hero-copy::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: -6rem -50vw 0;
+      background: linear-gradient(
+        to top,
+        var(--color-olive) 0%,
+        color-mix(in srgb, var(--color-olive) 92%, transparent) calc(100% - 6rem),
+        color-mix(in srgb, var(--color-olive) 40%, transparent) calc(100% - 2.5rem),
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+    .hero-copy h1 {
+      text-shadow: 0 0.04em 0.5em color-mix(in srgb, var(--color-olive-deep) 70%, transparent);
+    }
+  }
+
   /* Hero entrance, timed to finish the doorway intro when it plays. */
   :global(html) { --intro-delay: 0.1s; }
   :global(html.intro-on) { --intro-delay: 2.15s; }
