@@ -18,6 +18,8 @@ import clinicArt from '../assets/tiles/clinic-art.jpg';
  * A line of big words set between photo tiles cut from the concept renderings.
  * The sentence is read once by screen readers; the tiles are decorative.
  * Tiles rise in as each row scrolls into view (CSS scroll-driven animation, static where unsupported).
+ * The words slide in one at a time, in reading order, driven by the scroll (CSS view timeline).
+ * Where that is unsupported a tiny observer plays a timed sequence; reduced motion shows them as is.
  */
 type Tile = { img: ImageMetadata; grow?: number; mobile?: boolean; pos?: string };
 type Item = string | Tile;
@@ -34,11 +36,16 @@ const sentence = 'Shop, heal, eat and gather at Bibi’s.';
 
 <h2 class="mosaic" aria-label={sentence}>
   {
-    rows.map((row) => (
+    rows.map((row, r) => (
       <span class="row" aria-hidden="true">
         {row.map((item, i) =>
           typeof item === 'string' ? (
-            <span class="word display" style={`--i:${i}`}>{item}</span>
+            <span
+              class:list={['word display', { 'word--right': i === row.length - 1 }]}
+              style={`--n:${r}`}
+            >
+              {item}
+            </span>
           ) : (
             <span class:list={['tile', { 'tile--desk': !item.mobile }]} style={`--i:${i}; --grow:${item.grow ?? 1}`}>
               <Picture
@@ -57,6 +64,28 @@ const sentence = 'Shop, heal, eat and gather at Bibi’s.';
   }
 </h2>
 
+<script>
+  const mosaics = document.querySelectorAll<HTMLElement>('.mosaic');
+  // Browsers with scroll-driven animations tie the words to the scroll in CSS. Older ones get a timed sequence.
+  const scrollDriven = CSS.supports('animation-timeline: view()');
+  if (!scrollDriven && mosaics.length && 'IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.45 },
+    );
+    for (const m of mosaics) {
+      m.classList.add('is-armed');
+      io.observe(m);
+    }
+  }
+</script>
+
 <style>
   .mosaic {
     --row: clamp(3.6rem, 15vw, 5rem);
@@ -64,6 +93,7 @@ const sentence = 'Shop, heal, eat and gather at Bibi’s.';
     display: grid;
     gap: var(--gap);
     margin: 0;
+    overflow-x: clip;
     font-weight: inherit;
     line-height: 1;
   }
@@ -110,13 +140,11 @@ const sentence = 'Shop, heal, eat and gather at Bibi’s.';
 
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .tile,
-      .word {
+      .tile {
         animation: tile-in linear both;
         animation-timeline: view();
         animation-range: entry calc(5% + var(--i) * 7%) entry calc(75% + var(--i) * 7%);
       }
-      .word { animation-name: word-in; }
       .tile :global(img) {
         animation: tile-zoom linear both;
         animation-timeline: view();
@@ -128,9 +156,44 @@ const sentence = 'Shop, heal, eat and gather at Bibi’s.';
     from { clip-path: inset(100% 0 0 0 round var(--radius-photo)); }
     to { clip-path: inset(0 0 0 0 round var(--radius-photo)); }
   }
-  @keyframes word-in {
-    from { opacity: 0; transform: translateY(35%); }
+
+  /* Words: shop, heal, eat, and gather, at Bibi's slide in one after another as you scroll (--n is
+     the row). Each word gets its own slice of the mosaic's pass through the viewport. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .mosaic { view-timeline: --mosaic block; }
+      .word {
+        animation: word-in-left var(--ease-out) both;
+        animation-timeline: --mosaic;
+        animation-range: cover calc(10% + var(--n) * 10%) cover calc(28% + var(--n) * 10%);
+      }
+      .word--right { animation-name: word-in-right; }
+    }
+  }
+  @keyframes word-in-left {
+    from { opacity: 0; transform: translateX(-1.2em); }
     to { opacity: 1; transform: none; }
+  }
+  @keyframes word-in-right {
+    from { opacity: 0; transform: translateX(1.2em); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* Fallback without scroll-driven animations: a slow timed sequence once the mosaic is on screen. */
+  @media (prefers-reduced-motion: no-preference) {
+    .mosaic.is-armed .word {
+      opacity: 0;
+      transform: translateX(-0.9em);
+      transition:
+        opacity 1100ms ease,
+        transform 1600ms var(--ease-out);
+      transition-delay: calc(var(--n) * 800ms);
+    }
+    .mosaic.is-armed .word--right { transform: translateX(0.9em); }
+    .mosaic.is-in .word {
+      opacity: 1;
+      transform: none;
+    }
   }
   @keyframes tile-zoom {
     from { transform: scale(1.18); }
