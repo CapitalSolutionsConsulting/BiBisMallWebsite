@@ -1,0 +1,180 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture, getImage } from 'astro:assets';
+import plan from '../assets/renderings/plan-small-units.jpg';
+
+/**
+ * The small-units floor plan with a hotspot over every unit. Hovering (or keyboard focus on) a unit enlarges that
+ * unit in place: each hotspot carries its own crop of the plan, which scales up over the drawing. With `links`,
+ * every unit that isn't leased is a link to the enquiry form with the unit filled in; without it (decorative
+ * copies, e.g. inside an aria-hidden frame) the hotspots are plain boxes that only react to the mouse.
+ *
+ * Unit boxes are in percent of the plan image (2210 x 2846), measured from the drawing.
+ */
+interface Props {
+  links?: boolean;
+  sizes?: string;
+  alt?: string;
+  class?: string;
+}
+const {
+  links = true,
+  sizes = '(min-width: 1024px) 45vw, 90vw',
+  alt = 'Floor plan of the small units, S01 to S21, arranged along the main hallway and a cross hallway, each labelled with its size in square feet.',
+  class: className,
+} = Astro.props;
+
+// [unit, left, top, right, bottom] in pixels of a 1087 x 1400 copy of the plan.
+const BOXES: [string, number, number, number, number][] = [
+  ['S01', 847, 241, 995, 373],
+  ['S02', 847, 376, 995, 486],
+  ['S03', 847, 488, 995, 607],
+  ['S04', 847, 612, 995, 748],
+  ['S05', 847, 752, 995, 865],
+  ['S06', 847, 868, 995, 1057],
+  ['S07', 847, 1060, 995, 1197],
+  ['S08', 641, 241, 775, 378],
+  ['S09', 641, 380, 775, 608],
+  ['S10', 581, 612, 775, 746],
+  ['S11', 581, 750, 775, 856],
+  ['S12', 581, 860, 775, 950],
+  ['S13', 581, 953, 775, 1057],
+  ['S14', 581, 1060, 775, 1197],
+  ['S15', 140, 697, 279, 801],
+  ['S16', 140, 805, 279, 913],
+  ['S17', 284, 614, 387, 913],
+  ['S18', 391, 614, 479, 913],
+  ['S19', 483, 614, 578, 913],
+  ['S20', 92, 980, 188, 1131],
+  ['S21', 192, 980, 286, 1131],
+];
+const W = 1087;
+const H = 1400;
+const pct = (n: number) => +n.toFixed(3);
+
+const units = new Map((await getCollection('units')).map((u) => [u.data.unit, u.data]));
+const statusLabel = { available: 'Available', reserved: 'Reserved', leased: 'Leased', enquire: 'Ask us' } as const;
+// One webp of the plan feeds every hotspot's crop, so it downloads once and only when someone points at the plan.
+const zoomSrc = (await getImage({ src: plan, width: 1600, format: 'webp' })).src;
+
+const hotspots = BOXES.map(([unit, l, t, r, b]) => {
+  const x = (l / W) * 100;
+  const y = (t / H) * 100;
+  const w = ((r - l) / W) * 100;
+  const h = ((b - t) / H) * 100;
+  const u = units.get(unit);
+  const style = [
+    `left:${pct(x)}%`,
+    `top:${pct(y)}%`,
+    `width:${pct(w)}%`,
+    `height:${pct(h)}%`,
+    // The crop: the whole plan scaled to this box's size, shifted so the box's own area shows.
+    `--bs:${pct(10000 / w)}% ${pct(10000 / h)}%`,
+    `--bp:${pct((x / (100 - w)) * 100)}% ${pct((y / (100 - h)) * 100)}%`,
+    // Grow towards the middle of the plan, so units on the edges stay inside the frame.
+    `--ox:${pct(x + w / 2)}%`,
+    `--oy:${pct(y + h / 2)}%`,
+  ].join(';');
+  return { unit, u, style };
+});
+---
+
+<div class:list={['floor-plan', className]} data-floor-plan style={`--plan:url("${zoomSrc}")`}>
+  <Picture src={plan} alt={alt} widths={[480, 800, 1100]} sizes={sizes} formats={['avif', 'webp']} class="plan-img" />
+  {
+    hotspots.map(({ unit, u, style }) => {
+      const status = u ? statusLabel[u.status] : undefined;
+      const label = `Unit ${unit}${u ? `, ${u.sqft} sq ft, ${status!.toLowerCase()}` : ''}`;
+      return links && u && u.status !== 'leased' ? (
+        <a class="unit" href={`/lease-a-space/?unit=${unit}#enquire`} style={style} aria-label={`${label}. Enquire`}>
+          <span class="zoom" aria-hidden="true">{status && <span class:list={['tag', u?.status]}>{status}</span>}</span>
+        </a>
+      ) : (
+        <span class="unit" style={style} aria-hidden="true">
+          <span class="zoom">{status && <span class:list={['tag', u?.status]}>{status}</span>}</span>
+        </span>
+      );
+    })
+  }
+</div>
+
+<script>
+  // Fetch the zoom crops only once someone points at (or tabs into) a plan.
+  document.querySelectorAll<HTMLElement>('[data-floor-plan]').forEach((el) => {
+    const arm = () => el.classList.add('is-armed');
+    el.addEventListener('pointerenter', arm, { once: true });
+    el.addEventListener('focusin', arm, { once: true });
+    el.addEventListener('touchstart', arm, { once: true, passive: true });
+  });
+</script>
+
+<style>
+  .floor-plan {
+    position: relative;
+    isolation: isolate;
+  }
+  .floor-plan :global(picture) { display: block; }
+  .floor-plan :global(.plan-img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .unit {
+    position: absolute;
+    display: block;
+    z-index: 1;
+    text-decoration: none;
+    outline: none;
+  }
+  .zoom {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    border-radius: 2px;
+    transform-origin: var(--ox) var(--oy);
+    transition:
+      transform 260ms var(--ease-out),
+      box-shadow 260ms var(--ease-out);
+  }
+  .is-armed .zoom {
+    background-color: #fff;
+    background-image: var(--plan);
+    background-size: var(--bs);
+    background-position: var(--bp);
+    background-repeat: no-repeat;
+  }
+  .tag {
+    margin-bottom: 4%;
+    padding: 0.1em 0.5em;
+    border-radius: 999px;
+    font-size: clamp(0.45rem, 0.9vw, 0.6rem);
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    background: var(--color-olive);
+    color: var(--color-ivory);
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .tag.reserved { background: var(--color-gold-text); }
+  .tag.leased { background: var(--color-walnut); }
+  .unit:hover,
+  .unit:focus-visible { z-index: 3; }
+  .unit:hover .zoom,
+  .unit:focus-visible .zoom {
+    transform: scale(1.65);
+    /* A ring, not a shadow: olive outline with an ivory gap so it reads on every unit colour. */
+    box-shadow:
+      0 0 0 2px var(--color-ivory),
+      0 0 0 4px var(--color-olive);
+  }
+  .unit:hover .tag,
+  .unit:focus-visible .tag { opacity: 1; }
+  /* Touch screens have no hover: pressing a unit enlarges it, and a tap on a linked unit opens its enquiry. */
+  .unit:active .zoom { transform: scale(1.65); }
+  @media (prefers-reduced-motion: reduce) {
+    .zoom { transition: none; }
+  }
+</style>

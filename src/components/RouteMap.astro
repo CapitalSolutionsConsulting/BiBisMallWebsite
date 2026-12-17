@@ -1,0 +1,144 @@
+---
+import { Picture } from 'astro:assets';
+import sitePlan from '../assets/renderings/site-plan.jpg';
+
+/**
+ * The "Getting here" site plan with the drive in drawn over it: a dashed route from Bank Street, through the Bank
+ * Street access and down the service road to the mall's front doors, with a flashing red car driving it on a loop.
+ * The car only drives when motion is allowed and the map is on screen; otherwise it waits at the doors.
+ *
+ * Route points are in pixels of an 841 x 1400 copy of the site plan (same proportions as the original).
+ */
+const ROUTE =
+  'M541 0 L536 300 L533 548 Q532 566 512 566 L452 567 Q437 568 437 585 L434 800 L432 995 Q432 1012 415 1012 L347 1012 Q331 1012 331 996';
+---
+
+<div class="route-map" data-route-map>
+  <Picture
+    src={sitePlan}
+    alt="Illustrated site plan showing Bibi's Mall on the west side of Bank Street, with access from Heron Road to the north and from Bank Street, renewed parking, and a proposed gated entrance. A red line marks the drive in: south on Bank Street, right at the Bank Street access, then left along the service road to the front of the mall."
+    widths={[600, 900, 1300]}
+    sizes="(min-width: 768px) 36rem, 90vw"
+    formats={['avif', 'webp']}
+    class="map-img"
+  />
+  <svg viewBox="0 0 841 1400" aria-hidden="true" focusable="false">
+    <path id="drive-route" d={ROUTE} class="route-casing" />
+    <path d={ROUTE} class="route-line" />
+    <circle cx="331" cy="996" r="11" class="goal" />
+    <g class="car" data-car transform="translate(331 996) rotate(-90)">
+      <circle r="30" class="car-glow" />
+      <rect x="-19" y="-11" width="38" height="22" rx="6" class="car-body" />
+      <rect x="3" y="-8" width="9" height="16" rx="2" class="car-glass" />
+      <rect x="-15" y="-8" width="7" height="16" rx="2" class="car-glass" />
+      <animateMotion
+        dur="10s"
+        begin="indefinite"
+        repeatCount="indefinite"
+        rotate="auto"
+        calcMode="linear"
+        keyPoints="0;1;1"
+        keyTimes="0;0.8;1"
+      >
+        <mpath href="#drive-route" />
+      </animateMotion>
+    </g>
+  </svg>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-route-map]').forEach((root) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const svg = root.querySelector('svg');
+    const car = root.querySelector<SVGGElement>('[data-car]');
+    const motion = car?.querySelector<SVGAnimateMotionElement>('animateMotion');
+    if (!svg || !car || !motion) return;
+    let started = false;
+    new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return svg.pauseAnimations();
+      if (!started) {
+        // The resting transform parks the car at the doors; the animation supplies its own position.
+        car.removeAttribute('transform');
+        motion.beginElement();
+        started = true;
+      }
+      svg.unpauseAnimations();
+    }).observe(root);
+  });
+</script>
+
+<style>
+  .route-map {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  .route-map :global(picture) { display: block; }
+  .route-map :global(.map-img) {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: min(56rem, 88svh);
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-photo);
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .route-casing,
+  .route-line {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .route-casing {
+    stroke: #fff;
+    stroke-width: 13;
+    opacity: 0.9;
+  }
+  .route-line {
+    stroke: #d7261e;
+    stroke-width: 6.5;
+    stroke-dasharray: 14 10;
+  }
+  .goal {
+    fill: var(--color-olive);
+    stroke: #fff;
+    stroke-width: 3;
+  }
+  .car-body {
+    fill: #e0241b;
+    stroke: #fff;
+    stroke-width: 2;
+  }
+  .car-glass { fill: #3b0b08; opacity: 0.75; }
+  .car-glow {
+    fill: #ff2a1f;
+    opacity: 0.35;
+  }
+  /* About one flash a second: well under the three-a-second limit for flashing content. */
+  @media (prefers-reduced-motion: no-preference) {
+    .car-glow {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: car-flash 0.9s ease-in-out infinite;
+    }
+    .car-body { animation: car-blink 0.9s steps(1) infinite; }
+    .route-line { animation: route-march 1.2s linear infinite; }
+  }
+  @keyframes car-flash {
+    0%, 100% { opacity: 0.55; transform: scale(1); }
+    50% { opacity: 0; transform: scale(1.6); }
+  }
+  @keyframes car-blink {
+    50% { fill: #ff6a5e; }
+  }
+  @keyframes route-march {
+    to { stroke-dashoffset: -24; }
+  }
+</style>

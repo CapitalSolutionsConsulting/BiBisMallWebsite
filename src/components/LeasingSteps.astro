@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import FloorPlan from './FloorPlan.astro';
 
 /**
  * Sticky stepper: a list of points on the left with a progress line, and on wide screens a pinned picture on the
@@ -13,6 +14,8 @@ interface Step {
   alt: string;
   fit?: 'cover' | 'contain';
   position?: string;
+  /** Show the interactive small-units floor plan (units enlarge on hover) instead of `img`. */
+  floorPlan?: boolean;
 }
 interface Props {
   steps: Step[];
@@ -28,7 +31,11 @@ const { steps } = Astro.props;
           <h3 class="display display-md">{s.title}</h3>
           <p class="mt-4 max-w-md text-ink-muted">{s.body}</p>
           <div class="inline-img">
-            <Picture src={s.img} alt={s.alt} widths={[480, 800]} sizes="95vw" formats={['avif', 'webp']} class:list={[s.fit === 'contain' && 'is-contain']} style={`object-position:${s.position ?? 'center'}`} />
+            {s.floorPlan ? (
+              <FloorPlan alt={s.alt} sizes="70vw" class="plan-fit" />
+            ) : (
+              <Picture src={s.img} alt={s.alt} widths={[480, 800]} sizes="95vw" formats={['avif', 'webp']} class:list={[s.fit === 'contain' && 'is-contain']} style={`object-position:${s.position ?? 'center'}`} />
+            )}
           </div>
         </li>
       ))
@@ -39,7 +46,11 @@ const { steps } = Astro.props;
       {
         steps.map((s, i) => (
           <div class:list={['pin-img', { 'is-active': i === 0 }]} data-pin={i}>
-            <Picture src={s.img} alt="" widths={[640, 960, 1400]} sizes="44vw" formats={['avif', 'webp']} class:list={[s.fit === 'contain' && 'is-contain']} style={`object-position:${s.position ?? 'center'}`} />
+            {s.floorPlan ? (
+              <FloorPlan links={false} alt="" sizes="34vw" class="plan-fit" />
+            ) : (
+              <Picture src={s.img} alt="" widths={[640, 960, 1400]} sizes="44vw" formats={['avif', 'webp']} class:list={[s.fit === 'contain' && 'is-contain']} style={`object-position:${s.position ?? 'center'}`} />
+            )}
           </div>
         ))
       }
@@ -109,6 +120,18 @@ const { steps } = Astro.props;
     object-fit: cover;
   }
   :global(.is-contain) { object-fit: contain !important; }
+  /* The floor plan keeps its own proportions, centred in the frame, so its hotspots line up with the drawing. */
+  .inline-img :global(.plan-fit),
+  .pin-img :global(.plan-fit) {
+    height: 100%;
+    aspect-ratio: 2210 / 2846;
+    margin-inline: auto;
+  }
+  .inline-img :global(.plan-fit img),
+  .pin-img :global(.plan-fit img) {
+    height: 100%;
+    object-fit: fill;
+  }
   .pin { display: none; }
 
   @media (min-width: 64rem) {
@@ -151,6 +174,7 @@ const { steps } = Astro.props;
       transition: opacity 500ms ease;
     }
     .pin-img.is-active { opacity: 1; }
+    .pin-img:not(.is-active) { pointer-events: none; }
     .pin-img :global(picture) { display: block; height: 100%; }
   }
 </style>
