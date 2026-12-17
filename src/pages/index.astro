@@ -264,21 +264,23 @@ const statementImgs = [
 </Base>
 
 <style>
-  /* Desktop scrim: sized to the copy block, not the hero, so the headline (gold "Blessings." included)
-     always sits on near-solid olive, whatever the viewport height. It fades out over 9rem above the copy.
-     The soft text shadow is a safety net where the fade meets the photo. */
+  /* Desktop: the photo stops 12rem above the hero's bottom, so the storefront sidewalk (and the walking
+     figures) stays above the copy on short screens too. The scrim is sized to the copy block, not the hero,
+     so the headline (gold "Blessings." included) always sits on near-solid olive; it fades out over 6rem
+     above the copy. The soft text shadow is a safety net where the fade meets the photo. */
   @media (min-width: 768px) {
+    .hero-media { bottom: 12rem; }
     .hero-copy { z-index: 0; }
     .hero-copy::before {
       content: '';
       position: absolute;
       z-index: -1;
-      inset: -9rem -50vw 0;
+      inset: -6rem -50vw 0;
       background: linear-gradient(
         to top,
         var(--color-olive) 0%,
-        color-mix(in srgb, var(--color-olive) 92%, transparent) calc(100% - 9rem),
-        color-mix(in srgb, var(--color-olive) 45%, transparent) calc(100% - 4rem),
+        color-mix(in srgb, var(--color-olive) 92%, transparent) calc(100% - 6rem),
+        color-mix(in srgb, var(--color-olive) 40%, transparent) calc(100% - 2.5rem),
         transparent 100%
       );
       pointer-events: none;
